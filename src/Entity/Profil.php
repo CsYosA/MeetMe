@@ -1,0 +1,204 @@
+<?php
+
+namespace App\Entity;
+
+use App\Repository\ProfilRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
+use Doctrine\ORM\Mapping as ORM;
+
+#[ORM\Entity(repositoryClass: ProfilRepository::class)]
+class Profil
+{
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\Column]
+    private ?int $idProfil = null;
+
+   
+
+    #[ORM\Column(nullable: true)]
+    private ?int $age = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $genre = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $ville = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $quarteir = null;
+
+    #[ORM\Column(length: 500, nullable: true)]
+    private ?string $bio = null;
+
+    #[ORM\OneToOne(inversedBy: 'profil', cascade: ['persist', 'remove'])]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?Utilisateur $idUtilisateur = null;
+
+    /**
+     * @var Collection<int, Photo>
+     */
+    #[ORM\OneToMany(targetEntity: Photo::class, mappedBy: 'profil', orphanRemoval: true)]
+    private Collection $photos;
+
+    /**
+     * @var Collection<int, CentreInteret>
+     */
+    #[ORM\ManyToMany(targetEntity: CentreInteret::class, inversedBy: 'profils')]
+    private Collection $centreInterets;
+
+    public function __construct()
+    {
+        $this->photos = new ArrayCollection();
+        $this->centreInterets = new ArrayCollection();
+    }
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getIdProfil(): ?int
+    {
+        return $this->idProfil;
+    }
+
+    public function setIdProfil(int $idProfil): static
+    {
+        $this->idProfil = $idProfil;
+
+        return $this;
+    }
+
+  
+
+    public function getAge(): ?int
+    {
+        return $this->age;
+    }
+
+    public function setAge(?int $age): static
+    {
+        $this->age = $age;
+
+        return $this;
+    }
+
+    public function getGenre(): ?string
+    {
+        return $this->genre;
+    }
+
+    public function setGenre(?string $genre): static
+    {
+        $this->genre = $genre;
+
+        return $this;
+    }
+
+    public function getVille(): ?string
+    {
+        return $this->ville;
+    }
+
+    public function setVille(?string $ville): static
+    {
+        $this->ville = $ville;
+
+        return $this;
+    }
+
+    public function getQuarteir(): ?string
+    {
+        return $this->quarteir;
+    }
+
+    public function setQuarteir(?string $quarteir): static
+    {
+        $this->quarteir = $quarteir;
+
+        return $this;
+    }
+
+    public function getBio(): ?string
+    {
+        return $this->bio;
+    }
+
+    public function setBio(?string $bio): static
+    {
+        $this->bio = $bio;
+
+        return $this;
+    }
+
+    public function getIdUtilisateur(): ?Utilisateur
+    {
+        return $this->idUtilisateur;
+    }
+
+    public function setIdUtilisateur(Utilisateur $idUtilisateur): static
+    {
+        $this->idUtilisateur = $idUtilisateur;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Photo>
+     */
+    public function getPhotos(): Collection
+    {
+        return $this->photos;
+    }
+
+    public function addPhoto(Photo $photo): static
+    {
+        if (!$this->photos->contains($photo)) {
+            $this->photos->add($photo);
+            $photo->setProfil($this);
+        }
+
+        return $this;
+    }
+
+    public function removePhoto(Photo $photo): static
+    {
+        if ($this->photos->removeElement($photo)) {
+            // set the owning side to null (unless already changed)
+            if ($photo->getProfil() === $this) {
+                $photo->setProfil(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, CentreInteret>
+     */
+    public function getCentreInterets(): Collection
+    {
+        return $this->centreInterets;
+    }
+
+    public function addCentreInteret(CentreInteret $centreInteret): static
+    {
+        if (!$this->centreInterets->contains($centreInteret)) {
+            $this->centreInterets->add($centreInteret);
+        }
+
+        return $this;
+    }
+
+    public function removeCentreInteret(CentreInteret $centreInteret): static
+    {
+        $this->centreInterets->removeElement($centreInteret);
+
+        return $this;
+    }
+}

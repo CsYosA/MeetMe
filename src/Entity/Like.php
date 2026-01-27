@@ -1,0 +1,88 @@
+<?php
+
+namespace App\Entity;
+
+use App\Repository\LikeRepository;
+use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\Mapping as ORM;
+
+#[ORM\Entity(repositoryClass: LikeRepository::class)]
+#[ORM\Table(name: '`like`')]
+class Like
+{
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\Column]
+    private ?int $idLike = null;
+
+  
+
+    #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
+    private ?\DateTime $dateLike = null;
+
+    #[ORM\ManyToOne(inversedBy: 'sourceLike')]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?Utilisateur $sourceUserId = null;
+
+    #[ORM\ManyToOne(inversedBy: 'targetLike')]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?Utilisateur $targetUserId = null;
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getIdLike(): ?int
+    {
+        return $this->idLike;
+    }
+
+    public function setIdLike(int $idLike): static
+    {
+        $this->idLike = $idLike;
+
+        return $this;
+    }
+
+  
+
+    public function getDateLike(): ?\DateTime
+    {
+        return $this->dateLike;
+    }
+
+    public function setDateLike(?\DateTime $dateLike): static
+    {
+        $this->dateLike = $dateLike;
+
+        return $this;
+    }
+
+    public function getSourceUserId(): ?Utilisateur
+    {
+        return $this->sourceUserId;
+    }
+
+    public function setSourceUserId(?Utilisateur $sourceUserId): static
+    {
+        $this->sourceUserId = $sourceUserId;
+
+        return $this;
+    }
+
+    public function getTargetUserId(): ?Utilisateur
+    {
+        return $this->targetUserId;
+    }
+
+    public function setTargetUserId(?Utilisateur $targetUserId): static
+    {
+        $this->targetUserId = $targetUserId;
+
+        return $this;
+    }
+}

@@ -1,0 +1,289 @@
+<?php
+
+namespace App\Entity;
+
+use App\Repository\UtilisateurRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
+use Doctrine\ORM\Mapping as ORM;
+
+#[ORM\Entity(repositoryClass: UtilisateurRepository::class)]
+class Utilisateur
+{
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\Column]
+    private ?int $idUtilisateur = null;
+
+    #[ORM\Column(length: 255)]
+    private ?string $email = null;
+
+    #[ORM\Column(length: 255)]
+    private ?string $pseudo = null;
+
+    #[ORM\Column(length: 255)]
+    private ?string $mdp = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $etatCompte = null;
+
+    #[ORM\OneToOne(mappedBy: 'idUtilisateur', cascade: ['persist', 'remove'])]
+    private ?Profil $profil = null;
+
+    #[ORM\OneToOne(mappedBy: 'idUtilisateur', cascade: ['persist', 'remove'])]
+    private ?PrefNotification $prefNotification = null;
+
+    /**
+     * @var Collection<int, Blocage>
+     */
+    #[ORM\OneToMany(targetEntity: Blocage::class, mappedBy: 'bloqueurId', orphanRemoval: true)]
+    private Collection $bloqueur;
+
+    /**
+     * @var Collection<int, Blocage>
+     */
+    #[ORM\OneToMany(targetEntity: Blocage::class, mappedBy: 'bloqueId', orphanRemoval: true)]
+    private Collection $bloque;
+
+    /**
+     * @var Collection<int, Like>
+     */
+    #[ORM\OneToMany(targetEntity: Like::class, mappedBy: 'sourceUserId', orphanRemoval: true)]
+    private Collection $sourceLike;
+
+    /**
+     * @var Collection<int, Like>
+     */
+    #[ORM\OneToMany(targetEntity: Like::class, mappedBy: 'targetUserId', orphanRemoval: true)]
+    private Collection $targetLike;
+
+    public function __construct()
+    {
+        $this->bloqueur = new ArrayCollection();
+        $this->bloque = new ArrayCollection();
+        $this->sourceLike = new ArrayCollection();
+        $this->targetLike = new ArrayCollection();
+    }
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getIdUtilisateur(): ?int
+    {
+        return $this->idUtilisateur;
+    }
+
+    public function setIdUtilisateur(int $idUtilisateur): static
+    {
+        $this->idUtilisateur = $idUtilisateur;
+
+        return $this;
+    }
+
+    public function getEmail(): ?string
+    {
+        return $this->email;
+    }
+
+    public function setEmail(string $email): static
+    {
+        $this->email = $email;
+
+        return $this;
+    }
+
+    public function getPseudo(): ?string
+    {
+        return $this->pseudo;
+    }
+
+    public function setPseudo(string $pseudo): static
+    {
+        $this->pseudo = $pseudo;
+
+        return $this;
+    }
+
+    public function getMdp(): ?string
+    {
+        return $this->mdp;
+    }
+
+    public function setMdp(string $mdp): static
+    {
+        $this->mdp = $mdp;
+
+        return $this;
+    }
+
+    public function getEtatCompte(): ?string
+    {
+        return $this->etatCompte;
+    }
+
+    public function setEtatCompte(?string $etatCompte): static
+    {
+        $this->etatCompte = $etatCompte;
+
+        return $this;
+    }
+
+    public function getProfil(): ?Profil
+    {
+        return $this->profil;
+    }
+
+    public function setProfil(Profil $profil): static
+    {
+        // set the owning side of the relation if necessary
+        if ($profil->getIdUtilisateur() !== $this) {
+            $profil->setIdUtilisateur($this);
+        }
+
+        $this->profil = $profil;
+
+        return $this;
+    }
+
+    public function getPrefNotification(): ?PrefNotification
+    {
+        return $this->prefNotification;
+    }
+
+    public function setPrefNotification(PrefNotification $prefNotification): static
+    {
+        // set the owning side of the relation if necessary
+        if ($prefNotification->getIdUtilisateur() !== $this) {
+            $prefNotification->setIdUtilisateur($this);
+        }
+
+        $this->prefNotification = $prefNotification;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Blocage>
+     */
+    public function getBloqueur(): Collection
+    {
+        return $this->bloqueur;
+    }
+
+    public function addBloqueur(Blocage $bloqueur): static
+    {
+        if (!$this->bloqueur->contains($bloqueur)) {
+            $this->bloqueur->add($bloqueur);
+            $bloqueur->setBloqueurId($this);
+        }
+
+        return $this;
+    }
+
+    public function removeBloqueur(Blocage $bloqueur): static
+    {
+        if ($this->bloqueur->removeElement($bloqueur)) {
+            // set the owning side to null (unless already changed)
+            if ($bloqueur->getBloqueurId() === $this) {
+                $bloqueur->setBloqueurId(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Blocage>
+     */
+    public function getBloque(): Collection
+    {
+        return $this->bloque;
+    }
+
+    public function addBloque(Blocage $bloque): static
+    {
+        if (!$this->bloque->contains($bloque)) {
+            $this->bloque->add($bloque);
+            $bloque->setBloqueId($this);
+        }
+
+        return $this;
+    }
+
+    public function removeBloque(Blocage $bloque): static
+    {
+        if ($this->bloque->removeElement($bloque)) {
+            // set the owning side to null (unless already changed)
+            if ($bloque->getBloqueId() === $this) {
+                $bloque->setBloqueId(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Like>
+     */
+    public function getSourceLike(): Collection
+    {
+        return $this->sourceLike;
+    }
+
+    public function addSourceLike(Like $sourceLike): static
+    {
+        if (!$this->sourceLike->contains($sourceLike)) {
+            $this->sourceLike->add($sourceLike);
+            $sourceLike->setSourceUserId($this);
+        }
+
+        return $this;
+    }
+
+    public function removeSourceLike(Like $sourceLike): static
+    {
+        if ($this->sourceLike->removeElement($sourceLike)) {
+            // set the owning side to null (unless already changed)
+            if ($sourceLike->getSourceUserId() === $this) {
+                $sourceLike->setSourceUserId(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Like>
+     */
+    public function getTargetLike(): Collection
+    {
+        return $this->targetLike;
+    }
+
+    public function addTargetLike(Like $targetLike): static
+    {
+        if (!$this->targetLike->contains($targetLike)) {
+            $this->targetLike->add($targetLike);
+            $targetLike->setTargetUserId($this);
+        }
+
+        return $this;
+    }
+
+    public function removeTargetLike(Like $targetLike): static
+    {
+        if ($this->targetLike->removeElement($targetLike)) {
+            // set the owning side to null (unless already changed)
+            if ($targetLike->getTargetUserId() === $this) {
+                $targetLike->setTargetUserId(null);
+            }
+        }
+
+        return $this;
+    }
+}
