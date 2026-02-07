@@ -306,23 +306,5 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
 
         return $this;
     }
-public function getUserIdentifier(): string
-    {
-        return (string) $this->email;
-    }
-
-    public function getRoles(): array
-    {
-        return ['ROLE_USER'];
-    }
-
-    public function getPassword(): string
-    {
-        return $this->mdp;
-    }
-
-    public function eraseCredentials(): void
-    {
-    }
 
 }
