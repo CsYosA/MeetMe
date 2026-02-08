@@ -30,7 +30,7 @@ class Profil
     private ?string $ville = null;
 
     #[ORM\Column(length: 255, nullable: true)]
-    private ?string $quarteir = null;
+    private ?string $quartier = null;
 
     #[ORM\Column(length: 500, nullable: true)]
     private ?string $bio = null;
@@ -112,14 +112,14 @@ class Profil
         return $this;
     }
 
-    public function getQuarteir(): ?string
+    public function getQuartier(): ?string
     {
-        return $this->quarteir;
+        return $this->quartier;
     }
 
-    public function setQuarteir(?string $quarteir): static
+    public function setQuartier(?string $quartier): static
     {
-        $this->quarteir = $quarteir;
+        $this->quartier = $quartier;
 
         return $this;
     }

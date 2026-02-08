@@ -1,0 +1,68 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier mon profil{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="h5 mb-0">Modifier mes informations</h2>
+                </div>
+                
+                <div class="card-body">
+                    {# Affichage du message de succès #}
+                    {% for message in app.flashes('success') %}
+                        <div class="alert alert-success">{{ message }}</div>
+                    {% endfor %}
+
+                    {{ form_start(form) }}
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                {{ form_row(form.age) }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form_row(form.genre) }}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form_row(form.ville) }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form_row(form.quartier) }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form_row(form.bio) }}
+                        </div>
+
+                        <hr>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Vos centres d'intérêt</label>
+                            {# Petite boucle pour personnaliser l'affichage des checkboxes #}
+                            <div class="d-flex flex-wrap gap-2">
+                                {% for child in form.centreInterets %}
+                                    <div class="form-check form-check-inline">
+                                        {{ form_widget(child, {'attr': {'class': 'form-check-input'}}) }}
+                                        {{ form_label(child, null, {'label_attr': {'class': 'form-check-label'}}) }}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-success btn-lg">Enregistrer</button>
+                        </div>
+
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
