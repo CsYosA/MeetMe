@@ -1,0 +1,20 @@
+{# templates/reset_password/check_email.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<div class="row justify-content-center">
+    <div class="col-md-6 text-center mt-5">
+        <div class="card main-card p-5">
+            <div class="mb-4">
+                <span style="font-size: 4rem;">📧</span>
+            </div>
+            <h2 class="fw-bold mb-3">Email Envoyé !</h2>
+            <p class="lead">Un message a été envoyé à votre adresse email. Il contient un lien sur lequel vous devez cliquer pour réinitialiser votre mot de passe.</p>
+            <p class="text-muted small">Ce lien expirera dans {{ resetToken.expirationMessageKey|trans(resetToken.expirationMessageData, 'ResetPasswordBundle') }}.</p>
+            
+            <hr class="my-4">
+            <p class="small text-muted">Vous n'avez rien reçu ? Vérifiez vos spams ou <a href="{{ path('app_forgot_password_request') }}">réessayez</a>.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

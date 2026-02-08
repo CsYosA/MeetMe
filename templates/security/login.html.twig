@@ -1,0 +1,108 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Connexion{% endblock %}
+
+{% block body %}
+<style>
+    .login-bg {
+        background: linear-gradient(135deg,rgb(255, 255, 255) 0%,rgb(255, 255, 255) 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .login-card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 20px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        border: none;
+        animation: fadeIn 0.8s ease-out;
+    }
+
+    .btn-blue {
+        background: linear-gradient(45deg,rgb(199, 110, 169),rgb(133, 54, 129));
+        border: none;
+        color: white;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .btn-blue:hover {
+        background: linear-gradient(45deg,rgb(146, 54, 146),rgb(161, 81, 155));
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(149, 53, 158, 0.3);
+        color: white;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-control:focus {
+        border-color:rgb(229, 253, 13);
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    }
+</style>
+
+<div class="login-bg container-fluid">
+    <div class="col-12 col-md-6 col-lg-4">
+        <div class="card login-card p-4 p-md-5">
+            
+            <div class="text-center mb-4">
+                <h1 class="h3 fw-bold mb-1" style="color: #444;">Bon retour</h1>
+                <p class="text-muted">Connectez-vous à votre espace</p>
+            </div>
+
+            <form method="post">
+                {% if error %}
+                    <div class="alert alert-danger d-flex align-items-center rounded-3" role="alert">
+                        <small>{{ error.messageKey|trans(error.messageData, 'security') }}</small>
+                    </div>
+                {% endif %}
+
+                {% if app.user %}
+                    <div class="alert alert-info rounded-3 text-center">
+                        Vous êtes déjà connecté en tant que <br><strong>{{ app.user.userIdentifier }}</strong>. 
+                        <br><a href="{{ path('app_logout') }}" class="fw-bold text-dark">Se déconnecter</a>
+                    </div>
+                {% endif %}
+
+                <div class="form-floating mb-3">
+                    <input type="email" value="{{ last_username }}" name="email" id="inputEmail" class="form-control rounded-3" autocomplete="email" placeholder="name@example.com" required autofocus>
+                    <label for="inputEmail" class="text-muted">Adresse Email</label>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <input type="password" name="password" id="inputPassword" class="form-control rounded-3" autocomplete="current-password" placeholder="Mot de passe" required>
+                    <label for="inputPassword" class="text-muted">Mot de passe</label>
+                </div>
+
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div class="form-check">
+                        <input type="checkbox" name="_remember_me" id="_remember_me" class="form-check-input" style="cursor: pointer;">
+                        <label class="form-check-label text-muted small" for="_remember_me" style="cursor: pointer;">
+                            Se souvenir de moi
+                        </label>
+                    </div>
+                    <a href="{{ path('app_forgot_password_request') }}" class="text-decoration-none small text-primary fw-bold">Mot de passe oublié ?</a>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button class="btn btn-blue btn-lg rounded-pill py-3" type="submit">
+                        Se connecter
+                    </button>
+                </div>
+
+                <div class="text-center mt-4">
+                    <p class="text-muted small mb-0">Nouveau ici ? <a href="#" class="text-decoration-none fw-bold text-primary">Créer un compte</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

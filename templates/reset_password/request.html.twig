@@ -1,0 +1,47 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Réinitialiser votre mot de passe{% endblock %}
+
+{% block body %}
+    <div class="row justify-content-center mt-5">
+        <div class="col-md-6 col-lg-5">
+            {# Carte stylisée #}
+            <div class="card shadow-lg border-0 rounded-4">
+                <div class="card-body p-5">
+                    
+                    <div class="text-center mb-4">
+                        <h1 class="h3 fw-bold text-primary">Mot de passe oublié ?</h1>
+                        <p class="text-muted">Entrez votre adresse email pour recevoir un lien de réinitialisation.</p>
+                    </div>
+
+                    {% for flash_error in app.flashes('reset_password_error') %}
+                        <div class="alert alert-danger" role="alert">{{ flash_error }}</div>
+                    {% endfor %}
+
+                    {{ form_start(requestForm) }}
+                        <div class="mb-4">
+                            {{ form_label(requestForm.email, 'Votre Email', {'label_attr': {'class': 'form-label fw-semibold'}}) }}
+                            {{ form_widget(requestForm.email, {'attr': {'class': 'form-control form-control-lg', 'placeholder': 'exemple@mail.com'}}) }}
+                            <div class="form-text text-danger">
+                                {{ form_errors(requestForm.email) }}
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-primary btn-lg rounded-3 shadow-sm">
+                                Envoyer l'email
+                            </button>
+                        </div>
+                    {{ form_end(requestForm) }}
+
+                    <div class="text-center mt-4">
+                        <a href="{{ path('app_login') }}"class="text-decoration-none small text-secondary">
+                            &larr; Retour à la page de connexion
+                        </a>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
