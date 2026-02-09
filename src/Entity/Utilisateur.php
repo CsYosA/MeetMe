@@ -6,10 +6,13 @@ use App\Repository\UtilisateurRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 #[ORM\Entity(repositoryClass: UtilisateurRepository::class)]
+#[UniqueEntity(fields: ['email'], message: 'There is already an account with this email')]
+#[UniqueEntity(fields: ['pseudo'], message: 'This username is already taken.')]
 class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
@@ -17,13 +20,10 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column]
-    private ?int $idUtilisateur = null;
-
     #[ORM\Column(length: 255)]
     private ?string $email = null;
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(length: 255, unique: true)]
     private ?string $pseudo = null;
 
     #[ORM\Column(length: 255)]
@@ -62,6 +62,17 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToMany(targetEntity: Like::class, mappedBy: 'targetUserId', orphanRemoval: true)]
     private Collection $targetLike;
 
+    #[ORM\Column(options: ['default' => false])]
+    private bool $is_verified = false;
+
+#[ORM\Column(length: 255, nullable: true)]
+private ?string $piece_identite_path = null;
+
+  
+   
+
+  
+
     public function __construct()
     {
         $this->bloqueur = new ArrayCollection();
@@ -74,36 +85,11 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     {
         return $this->id;
     }
-    public function getUserIdentifier(): string
-    {
-        return (string) $this->email;
-    }
-    public function getRoles(): array
-    {
-        $roles = ['ROLE_USER'];
-        return array_unique($roles);
-    }
+   
 
-    public function getPassword(): ?string
-    {
-        return $this->mdp;
-    }
+  
 
-    public function eraseCredentials(): void
-    {
-    }
-
-    public function getIdUtilisateur(): ?int
-    {
-        return $this->idUtilisateur;
-    }
-
-    public function setIdUtilisateur(int $idUtilisateur): static
-    {
-        $this->idUtilisateur = $idUtilisateur;
-
-        return $this;
-    }
+   
 
     public function getEmail(): ?string
     {
@@ -137,6 +123,33 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     public function setMdp(string $mdp): static
     {
         $this->mdp = $mdp;
+
+        return $this;
+    }
+
+    public function getUserIdentifier(): string
+    {
+        return (string) $this->email;
+    }
+
+    public function getRoles(): array
+    {
+        return ['ROLE_USER'];
+    }
+
+    public function eraseCredentials(): void
+    {
+        // No transient sensitive data stored on the user.
+    }
+
+    public function getPassword(): ?string
+    {
+        return $this->mdp;
+    }
+
+    public function setPassword(string $password): static
+    {
+        $this->mdp = $password;
 
         return $this;
     }
@@ -303,6 +316,30 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
                 $targetLike->setTargetUserId(null);
             }
         }
+
+        return $this;
+    }
+
+    public function isVerified(): bool
+    {
+        return $this->is_verified;
+    }
+
+    public function setIsVerified(bool $is_verified): static
+    {
+        $this->is_verified = $is_verified;
+
+        return $this;
+    }
+
+    public function getPieceIdentitePath(): ?string
+    {
+        return $this->piece_identite_path;
+    }
+
+    public function setPieceIdentitePath(?string $piece_identite_path): static
+    {
+        $this->piece_identite_path = $piece_identite_path;
 
         return $this;
     }

@@ -1,0 +1,87 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Register{% endblock %}
+
+{% block body %}
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-8 col-lg-6">
+                <div class="card shadow border-0 rounded-4">
+                    <div class="card-body p-4 p-md-5">
+                        <div class="text-center mb-4">
+                            <h1 class="h3 fw-bold mb-1">Create Account</h1>
+                            <p class="text-muted mb-0">Fill in your details to register.</p>
+                        </div>
+
+                        {{ form_start(registrationForm) }}
+                            {{ form_errors(registrationForm) }}
+
+                            {{ form_row(registrationForm.email, {
+                                row_attr: {class: 'mb-3'},
+                                attr: {class: 'form-control', placeholder: 'you@example.com'}
+                            }) }}
+
+                            {{ form_row(registrationForm.pseudo, {
+                                row_attr: {class: 'mb-3'},
+                                attr: {class: 'form-control', placeholder: 'Your username'}
+                            }) }}
+
+                            {{ form_row(registrationForm.plainPassword, {
+                                label: 'Password',
+                                row_attr: {class: 'mb-3'},
+                                attr: {class: 'form-control', placeholder: 'Choose a password'}
+                            }) }}
+
+                            <div class="mb-3">
+                                <label class="form-label d-block">Id document (JPG/PNG)</label>
+                                <div class="d-flex gap-2 align-items-center">
+                                    {{ form_widget(registrationForm.identityDocument, {
+                                        attr: {
+                                            class: 'd-none',
+                                            accept: '.jpg,.jpeg,.png'
+                                        }
+                                    }) }}
+                                    <button id="add-id-btn" type="button" class="btn btn-outline-secondary">Add ID</button>
+                                    <span id="id-file-name" class="text-muted small">No file selected</span>
+                                </div>
+                                <div class="text-danger small mt-1">
+                                    {{ form_errors(registrationForm.identityDocument) }}
+                                </div>
+                            </div>
+
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary btn-lg">Register</button>
+                            </div>
+                        {{ form_end(registrationForm) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const addIdBtn = document.getElementById('add-id-btn');
+            const identityInput = document.getElementById('{{ registrationForm.identityDocument.vars.id }}');
+            const identityName = document.getElementById('id-file-name');
+
+            if (!addIdBtn || !identityInput || !identityName) {
+                return;
+            }
+
+            addIdBtn.addEventListener('click', function () {identityInput.click();});
+
+            identityInput.addEventListener('change', function () {
+                if (identityInput.files && identityInput.files.length > 0) {
+                    identityName.textContent = identityInput.files[0].name;
+                    return;
+                }
+
+                identityName.textContent = 'No file';
+            });
+        });
+    </script>
+{% endblock %}
