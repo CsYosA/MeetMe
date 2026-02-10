@@ -85,11 +85,6 @@ private ?string $piece_identite_path = null;
     {
         return $this->id;
     }
-   
-
-  
-
-   
 
     public function getEmail(): ?string
     {
@@ -319,7 +314,7 @@ private ?string $piece_identite_path = null;
 
         return $this;
     }
-
+    
     public function isVerified(): bool
     {
         return $this->is_verified;
@@ -343,5 +338,6 @@ private ?string $piece_identite_path = null;
 
         return $this;
     }
+    
 
 }

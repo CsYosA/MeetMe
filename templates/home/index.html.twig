@@ -1,0 +1,165 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}MEET ME{% endblock %}
+
+{% block body %}
+<style>
+    .hero-section {
+        background: linear-gradient(135deg, #0d6efd 0%, #0099ff 100%);
+        min-height: 85vh; /* Prend 85% de la hauteur de l'écran */
+        display: flex;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hero-shape {
+        position: absolute;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+    }
+    .shape-1 { width: 300px; height: 300px; top: -50px; left: -50px; }
+    .shape-2 { width: 500px; height: 500px; bottom: -100px; right: -100px; }
+
+    .feature-card {
+        border: none;
+        border-radius: 15px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        background: white;
+        height: 100%;
+        padding: 2rem;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+    }
+
+    
+    .icon-box {
+        width: 60px;
+        height: 60px;
+        background-color: #e7f1ff;
+        color: #0d6efd;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    /* Boutons blancs transparents */
+    .btn-hero {
+        background-color: white;
+        color: #0d6efd;
+        font-weight: 600;
+        padding: 0.8rem 2rem;
+        border-radius: 50px;
+        transition: all 0.3s;
+    }
+    .btn-hero:hover {
+        background-color: #f8f9fa;
+        transform: scale(1.05);
+        color: #0b5ed7;
+    }
+    
+    .btn-hero-outline {
+        border: 2px solid white;
+        color: white;
+        font-weight: 600;
+        padding: 0.8rem 2rem;
+        border-radius: 50px;
+        transition: all 0.3s;
+    }
+    .btn-hero-outline:hover {
+        background-color: white;
+        color: #0d6efd;
+    }
+</style>
+
+<section class="hero-section">
+    <div class="hero-shape shape-1"></div>
+    <div class="hero-shape shape-2"></div>
+    
+    <div class="container position-relative z-1 text-center text-white">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <h1 class="display-3 fw-bold mb-4">Rencontrez, Échangez, Connectez.</h1>
+                <p class="lead mb-5 opacity-75">
+                    Rejoignez une communauté authentique et sécurisée. 
+                    Trouvez des personnes qui partagent vos centres d'intérêt près de chez vous.
+                </p>
+                
+                <div class="d-flex gap-3 justify-content-center">
+                    {% if app.user %}
+                        <a href="#" class="btn btn-hero btn-lg shadow-sm">
+                            <i class="bi bi-person-circle me-2"></i> Mon Espace
+                        </a>
+                    {% else %}
+                        <a href="{{ path('app_register') }}" class="btn btn-hero btn-lg shadow-sm">
+                            Commencer maintenant
+                        </a>
+                        <a href="{{ path('app_login') }}" class="btn btn-hero-outline btn-lg">
+                            Se connecter
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-light">
+    <div class="container py-5">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold text-dark">Pourquoi nous choisir ?</h2>
+            <p class="text-muted">Une expérience utilisateur pensée pour vous</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card feature-card shadow-sm">
+                    <div class="icon-box">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Sécurité avant tout</h5>
+                    <p class="text-muted mb-0">
+                        Vos données sont protégées et les profils sont vérifiés pour garantir des échanges sereins.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card feature-card shadow-sm">
+                    <div class="icon-box">
+                        <i class="bi bi-people"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Communauté Active</h5>
+                    <p class="text-muted mb-0">
+                        Des milliers de membres actifs prêts à discuter et à partager des moments avec vous.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card feature-card shadow-sm">
+                    <div class="icon-box">
+                        <i class="bi bi-lightning-charge"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Simple & Rapide</h5>
+                    <p class="text-muted mb-0">
+                        Une interface fluide et intuitive. Créez votre profil en 2 minutes et lancez-vous.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer class="py-4 bg-white text-center border-top">
+    <div class="container">
+        <p class="mb-0 text-muted small">&copy; {{ 'now'|date('Y') }} PPIL Rencontre. Tous droits réservés.</p>
+    </div>
+</footer>
+{% endblock %}
