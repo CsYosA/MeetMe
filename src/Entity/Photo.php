@@ -24,11 +24,11 @@ class Photo
     private ?int $ordre = null;
 
     #[ORM\ManyToOne(inversedBy: 'photos')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(name: 'profil_id', referencedColumnName: 'id_profil', nullable: false)]
     private ?Profil $profil = null;
 
     #[ORM\ManyToOne]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(name: 'id_profil_id', referencedColumnName: 'id_profil', nullable: false)]
     private ?Profil $idProfil = null;
 
     public function getId(): ?int
