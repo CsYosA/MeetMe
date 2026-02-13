@@ -14,6 +14,7 @@ class HomeController extends AbstractController
         if ($this->getUser()) {
             return $this->redirectToRoute('app_profil'); 
         }
+
         return $this->render('home/index.html.twig');
     }
 }

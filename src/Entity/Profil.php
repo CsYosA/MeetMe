@@ -12,10 +12,7 @@ class Profil
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
-    #[ORM\Column]
-    private ?int $id = null;
-
-    #[ORM\Column]
+    #[ORM\Column(name: 'id_profil')]
     private ?int $idProfil = null;
 
    
@@ -49,6 +46,9 @@ class Profil
      * @var Collection<int, CentreInteret>
      */
     #[ORM\ManyToMany(targetEntity: CentreInteret::class, inversedBy: 'profils')]
+    #[ORM\JoinTable(name: 'profil_centre_interet')]
+    #[ORM\JoinColumn(name: 'profil_id', referencedColumnName: 'id_profil', onDelete: 'CASCADE')]
+    #[ORM\InverseJoinColumn(name: 'centre_interet_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
     private Collection $centreInterets;
 
     public function __construct()
@@ -59,19 +59,12 @@ class Profil
 
     public function getId(): ?int
     {
-        return $this->id;
+        return $this->idProfil;
     }
 
     public function getIdProfil(): ?int
     {
         return $this->idProfil;
-    }
-
-    public function setIdProfil(int $idProfil): static
-    {
-        $this->idProfil = $idProfil;
-
-        return $this;
     }
 
   

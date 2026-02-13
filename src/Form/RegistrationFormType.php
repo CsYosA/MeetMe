@@ -23,11 +23,11 @@ class RegistrationFormType extends AbstractType
             ->add('email', EmailType::class, [
                 'constraints' => [
                     new NotBlank([
-                        'message' => 'Type an Email.',
+                        'message' => 'Saisissez votre email.',
                     ]),
                     new Email([
                         'mode' => 'strict',
-                        'message' => 'Please enter a valid email address.',
+                        'message' => 'Saisir un email valide.',
                     ]),
                 ],
             ])
@@ -37,12 +37,12 @@ class RegistrationFormType extends AbstractType
                 'required' => false,
                 'constraints' => [
                     new NotNull([
-                        'message' => 'No ID document selected (JPG or PNG).',
+                        'message' => 'Aucun document d\'identité founit(JPG ou PNG).',
                     ]),
                     new File([
                         'maxSize' => '5M',
                         'mimeTypes' => ['image/jpeg', 'image/png'],
-                        'mimeTypesMessage' => 'The file must be in JPG or PNG format.',
+                        'mimeTypesMessage' => 'Le fichier doit être au format JPG ou PNG.',
                     ]),
                 ],
             ])
@@ -51,11 +51,11 @@ class RegistrationFormType extends AbstractType
                 'attr' => ['autocomplete' => 'new-password'],
                 'constraints' => [
                     new NotBlank([
-                        'message' => 'Please enter a password',
+                        'message' => 'Saisissez un mot de passe valide',
                     ]),
                     new Length([
                         'min' => 6,
-                        'minMessage' => 'Your password should be at least {{ limit }} characters',
+                        'minMessage' => 'Le mot de passe doit contenir {{ limit }} caractère ',
                         // max length allowed by Symfony for security reasons
                         'max' => 4096,
                     ]),
