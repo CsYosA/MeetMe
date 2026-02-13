@@ -32,6 +32,9 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $etatCompte = null;
 
+    #[ORM\Column(type: 'json')]
+    private array $roles = [];
+
     #[ORM\OneToOne(mappedBy: 'idUtilisateur', cascade: ['persist', 'remove'])]
     private ?Profil $profil = null;
 
@@ -68,10 +71,10 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
 #[ORM\Column(length: 255, nullable: true)]
 private ?string $piece_identite_path = null;
 
-  
-   
 
-  
+
+
+
 
     public function __construct()
     {
@@ -129,7 +132,19 @@ private ?string $piece_identite_path = null;
 
     public function getRoles(): array
     {
-        return ['ROLE_USER'];
+        $roles = $this->roles;
+        $roles[] = 'ROLE_USER';
+        return array_unique($roles);
+
+    }
+
+    public function setRoles(array $roles): static
+    {
+        $this -> roles = $roles;
+        return $this;
+
+
+
     }
 
     public function eraseCredentials(): void
@@ -314,7 +329,7 @@ private ?string $piece_identite_path = null;
 
         return $this;
     }
-    
+
     public function isVerified(): bool
     {
         return $this->is_verified;
@@ -338,6 +353,6 @@ private ?string $piece_identite_path = null;
 
         return $this;
     }
-    
+
 
 }
