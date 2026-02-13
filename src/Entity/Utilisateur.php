@@ -26,6 +26,9 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 255, unique: true)]
     private ?string $pseudo = null;
 
+    #[ORM\Column(type: 'json')]
+    private array $roles = ['ROLE_USER'];
+
     #[ORM\Column(length: 255)]
     private ?string $mdp = null;
 
@@ -129,7 +132,17 @@ private ?string $piece_identite_path = null;
 
     public function getRoles(): array
     {
-        return ['ROLE_USER'];
+        $roles = $this->roles;
+        $roles[] = 'ROLE_USER';
+
+        return array_values(array_unique($roles));
+    }
+
+    public function setRoles(array $roles): static
+    {
+        $this->roles = $roles;
+
+        return $this;
     }
 
     public function eraseCredentials(): void

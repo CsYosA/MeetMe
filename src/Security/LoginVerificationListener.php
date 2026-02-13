@@ -38,8 +38,6 @@ class LoginVerificationListener
 
             $this->tokenStorage->setToken(null);
 
-            $session->invalidate();
-
             $event->setResponse(new RedirectResponse($this->urlGenerator->generate('app_login')));
         }
     }
