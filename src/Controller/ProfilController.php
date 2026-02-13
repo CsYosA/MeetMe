@@ -17,7 +17,28 @@ use Symfony\Component\String\Slugger\SluggerInterface;
 #[IsGranted('ROLE_USER')] // Il faut être connecté
 class ProfilController extends AbstractController
 {
-    #[Route('/profil/editer', name: 'app_profil_edit')]
+    
+#[Route('/profil', name: 'app_profil')]
+    public function voir(): Response
+    {
+        /** @var \App\Entity\Utilisateur $user */
+        $user = $this->getUser();
+        $profil = $user->getProfil();
+
+        // Si l'utilisateur n'a pas encore de profil, on le redirige vers la création
+        if (!$profil) {
+            $this->addFlash('info', 'Vous n\'avez pas encore de profil. Créez-le ici !');
+            return $this->redirectToRoute('app_profil_edit');
+        }
+
+        return $this->render('profil/voir.html.twig', [
+            'user' => $user,
+            'profil' => $profil,
+        ]);
+    }
+
+
+#[Route('/profil/editer', name: 'app_profil_edit')]
     public function editer(Request $request, EntityManagerInterface $em): Response
     {
         /** @var \App\Entity\Utilisateur $user */

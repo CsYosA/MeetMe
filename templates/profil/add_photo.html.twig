@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Ajouter une photo{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card main-card p-4">
+            <h2 class="text-center mb-4">Ajouter une nouvelle photo</h2>
+
+            {{ form_start(photoForm) }}
+                <div class="mb-3">
+                    {{ form_label(photoForm.image, 'Choisir une image') }}
+                    {{ form_widget(photoForm.image, {'attr': {'class': 'form-control'}}) }}
+                    <div class="form-text">Formats acceptés : JPG, PNG (max 2Mo)</div>
+                    {{ form_errors(photoForm.image) }}
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="bi bi-upload"></i> Envoyer la photo
+                    </button>
+                    <a href="{{ path('app_profil') }}" class="btn btn-outline-secondary">Annuler</a>
+                </div>
+            {{ form_end(photoForm) }}
+        </div>
+    </div>
+</div>
+{% endblock %}
