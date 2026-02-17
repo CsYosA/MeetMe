@@ -12,6 +12,7 @@ use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\Regex;
 
 class ProfilType extends AbstractType
 {
@@ -36,13 +37,33 @@ class ProfilType extends AbstractType
             // La ville de résidence
             ->add('ville', TextType::class, [
                 'label' => 'Ville',
-                'attr' => ['class' => 'form-control']
+                'attr' => [
+                    'class' => 'form-control',
+                    'pattern' => "[A-Za-zÀ-ÖØ-öø-ÿ'’\\-\\s]+",
+                    'title' => 'La ville ne peut contenir que des lettres.',
+                ],
+                'constraints' => [
+                    new Regex([
+                        'pattern' => "/^[\\p{L}][\\p{L}\\s'’-]*$/u",
+                        'message' => 'La ville ne peut contenir que des lettres.',
+                    ]),
+                ],
             ])
             // Pensez à corriger la faute de frappe dans l'entité si possible (quartier).
             ->add('quartier', TextType::class, [
                 'label' => 'Quartier',
                 'required' => false,
-                'attr' => ['class' => 'form-control']
+                'attr' => [
+                    'class' => 'form-control',
+                    'pattern' => "[A-Za-zÀ-ÖØ-öø-ÿ'’\\-\\s]+",
+                    'title' => 'Le quartier ne peut contenir que des lettres.',
+                ],
+                'constraints' => [
+                    new Regex([
+                        'pattern' => "/^(|[\\p{L}][\\p{L}\\s'’-]*)$/u",
+                        'message' => 'Le quartier ne peut contenir que des lettres.',
+                    ]),
+                ],
             ])
             ->add('bio', TextareaType::class, [
                 'label' => 'Votre bio',
