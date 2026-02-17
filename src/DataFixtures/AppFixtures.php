@@ -16,8 +16,9 @@ class AppFixtures extends Fixture
             'Jeux Vidéo', 'Cuisine', 'Photographie', 'Nature', 'Tech & Informatique'
         ];
 
-        foreach ($interets as $nom) {
+        foreach ($interets as $index => $nom) {
             $centre = new CentreInteret();
+            $centre->setIdCentre($index + 1);
             $centre->setLibelle($nom);
             $manager->persist($centre);
         }
