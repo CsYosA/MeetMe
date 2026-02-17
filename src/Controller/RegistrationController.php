@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\Utilisateur;
 use App\Form\RegistrationFormType;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Form\FormError;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
@@ -17,10 +18,26 @@ use Symfony\Component\Routing\Attribute\Route;
 class RegistrationController extends AbstractController
 {
     #[Route('/register', name: 'app_register')]
-    public function register(Request $request, UserPasswordHasherInterface $userPasswordHasher, EntityManagerInterface $entityManager): Response
-    {
+    public function register(Request $request,Security $security,UserPasswordHasherInterface $userPasswordHasher,EntityManagerInterface $entityManager) {
+        // Si un utilisateur déjà connecté et ouvre /register à la main 
+        if ($this->getUser() && !$request->query->getBoolean('logged_out')) {
+            $logoutResponse = $security->logout(false);  // on le déconnecte pour eviter conflit avec le nouveau compte 
+            if (!$logoutResponse instanceof Response) {
+                $logoutResponse = $this->redirectToRoute('app_register', ['logged_out' => 1]);
+            } else {
+                // Si déconnexion réussie on redirige vers la page d'inscription avec paramètre pour afficher le message de déconnexion.
+                $logoutResponse->headers->set('Location', $this->generateUrl('app_register', ['logged_out' => 1]));
+            }
+            return $logoutResponse;
+        }
+
+        if ($request->query->getBoolean('logged_out')) {
+            $this->addFlash('info', 'Vous avez été déconnecté.'); // Affichage du message de déconnexion
+            return $this->redirectToRoute('app_register');
+        }
+
         $user = new Utilisateur();
-        $user->setIsVerified(false); // By default, account not verified until admin aproval
+        $user->setIsVerified(false); // Par défaut , le compte n'est pas vérifié
         $user->setEtatCompte('EN_ATTENTE_VERIF');
 
         $form = $this->createForm(RegistrationFormType::class, $user);
@@ -35,12 +52,12 @@ class RegistrationController extends AbstractController
                 return $this->render('registration/register.html.twig', ['registrationForm' => $form,]);
             }
 
-            // encode the plain password
+            // Encodage du mot de passe pour la sécurité
             $user->setMdp($userPasswordHasher->hashPassword($user, $plainPassword));
-            // Generate a unique filename to avoid security issues
+            // Géneration d'un nom de fichier unique par fichier d'identité 
             $identityFileName = sprintf('id-%s.%s', bin2hex(random_bytes(12)), $identityDocument->guessExtension());
             $uploadDirectory = $this->getParameter('kernel.project_dir').'/public/uploads/identity-cards';
-            // Create the upload directory if it doesn't exist
+            // création du dossier de destination s'il n'existe pas 
             if (!is_dir($uploadDirectory) && !mkdir($uploadDirectory, 0775, true) && !is_dir($uploadDirectory)) {
                 $form->get('identityDocument')->addError(new FormError('The destination folder is unavailable.'));
 
@@ -54,7 +71,7 @@ class RegistrationController extends AbstractController
 
                 return $this->render('registration/register.html.twig', ['registrationForm' => $form,]);
             }
-            // set path for access from database
+            // chemin pour document d'identité à stocker en base de données
             $user->setPieceIdentitePath('uploads/identity-cards/'.$identityFileName);
             $entityManager->persist($user);
             $entityManager->flush();

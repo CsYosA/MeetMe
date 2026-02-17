@@ -19,6 +19,10 @@ final class Version20260208124734 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
+           $schemaManager = $this->connection->createSchemaManager();
+        if ($schemaManager->tablesExist(['blocage', 'utilisateur'])) {
+            return;
+        }
         // this up() migration is auto-generated, please modify it to your needs
         $this->addSql('CREATE TABLE blocage (id INT AUTO_INCREMENT NOT NULL, id_blocage INT NOT NULL, actif TINYINT DEFAULT NULL, date_blocage DATE DEFAULT NULL, raison VARCHAR(500) DEFAULT NULL, bloqueur_id_id INT NOT NULL, bloque_id_id INT NOT NULL, INDEX IDX_92F33C4290462805 (bloqueur_id_id), INDEX IDX_92F33C425BC697B2 (bloque_id_id), PRIMARY KEY (id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci`');
         $this->addSql('CREATE TABLE centre_interet (id INT AUTO_INCREMENT NOT NULL, id_centre INT NOT NULL, libelle VARCHAR(255) DEFAULT NULL, PRIMARY KEY (id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci`');
@@ -50,6 +54,10 @@ final class Version20260208124734 extends AbstractMigration
 
     public function down(Schema $schema): void
     {
+           $schemaManager = $this->connection->createSchemaManager();
+        if ($schemaManager->tablesExist(['blocage', 'utilisateur'])) {
+            return;
+        }
         // this down() migration is auto-generated, please modify it to your needs
         $this->addSql('ALTER TABLE blocage DROP FOREIGN KEY FK_92F33C4290462805');
         $this->addSql('ALTER TABLE blocage DROP FOREIGN KEY FK_92F33C425BC697B2');
