@@ -20,7 +20,9 @@ class RegistrationController extends AbstractController
     public function register(Request $request, UserPasswordHasherInterface $userPasswordHasher, EntityManagerInterface $entityManager): Response
     {
         $user = new Utilisateur();
-        $user->setIsVerified(false); // By default, account not verified until admin aproval 
+        $user->setIsVerified(false); // By default, account not verified until admin aproval
+        $user->setEtatCompte('EN_ATTENTE_VERIF');
+
         $form = $this->createForm(RegistrationFormType::class, $user);
         $form->handleRequest($request);
 
@@ -35,10 +37,10 @@ class RegistrationController extends AbstractController
 
             // encode the plain password
             $user->setMdp($userPasswordHasher->hashPassword($user, $plainPassword));
-            // Generate a unique filename to avoid security issues 
+            // Generate a unique filename to avoid security issues
             $identityFileName = sprintf('id-%s.%s', bin2hex(random_bytes(12)), $identityDocument->guessExtension());
             $uploadDirectory = $this->getParameter('kernel.project_dir').'/public/uploads/identity-cards';
-            // Create the upload directory if it doesn't exist 
+            // Create the upload directory if it doesn't exist
             if (!is_dir($uploadDirectory) && !mkdir($uploadDirectory, 0775, true) && !is_dir($uploadDirectory)) {
                 $form->get('identityDocument')->addError(new FormError('The destination folder is unavailable.'));
 
@@ -52,7 +54,7 @@ class RegistrationController extends AbstractController
 
                 return $this->render('registration/register.html.twig', ['registrationForm' => $form,]);
             }
-            // set path for access from database 
+            // set path for access from database
             $user->setPieceIdentitePath('uploads/identity-cards/'.$identityFileName);
             $entityManager->persist($user);
             $entityManager->flush();

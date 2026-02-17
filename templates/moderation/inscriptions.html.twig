@@ -10,6 +10,13 @@
                 <i class="bi bi-person-check"></i> Validation des inscriptions
             </h1>
 
+            <div class="mb-3">
+                <a href="{{ path('app_moderation_inscriptions_historique') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-archive"></i> Voir l'historique
+                </a>
+            </div>
+
+            {# Messages flash #}
             {% for message in app.flashes('success') %}
                 <div class="alert alert-success alert-dismissible fade show" role="alert">
                     {{ message }}
@@ -31,6 +38,14 @@
                 </div>
             {% endfor %}
 
+            {% for message in app.flashes('info') %}
+                <div class="alert alert-info alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+
+            {# Liste des inscriptions #}
             {% if inscriptions|length > 0 %}
                 <div class="alert alert-info">
                     <i class="bi bi-info-circle"></i>
@@ -55,10 +70,7 @@
                                     <td>{{ inscription.id }}</td>
                                     <td>{{ inscription.pseudo }}</td>
                                     <td>{{ inscription.email }}</td>
-                                    <td>
-                                        {# On affiche l'ID comme approximation de la date, car pas de champ createdAt #}
-                                        -
-                                    </td>
+                                    <td>-</td>
                                     <td>
                                         {% if inscription.pieceIdentitePath %}
                                             <span class="badge bg-success">
@@ -84,7 +96,7 @@
             {% else %}
                 <div class="alert alert-success">
                     <i class="bi bi-check-circle"></i>
-                    Aucune inscription en attente de validation. Toutes les inscriptions ont été traitées !
+                    Aucune inscription en attente. Toutes les inscriptions ont été traitées !
                 </div>
             {% endif %}
 

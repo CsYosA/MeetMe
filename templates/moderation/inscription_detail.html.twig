@@ -7,16 +7,32 @@
     <div class="row">
         <div class="col-md-12">
             <h1 class="mb-4">
-                <i class="bi bi-person-badge"></i> Vérification de l'inscription
+                <i class="bi bi-person-badge"></i> Détail de l'inscription
             </h1>
 
-            {% for message in app.flashes('danger') %}
-                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            {# Messages flash #}
+            {% for message in app.flashes('success') %}
+                <div class="alert alert-success alert-dismissible fade show">
                     {{ message }}
                     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                 </div>
             {% endfor %}
 
+            {% for message in app.flashes('warning') %}
+                <div class="alert alert-warning alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+
+            {% for message in app.flashes('danger') %}
+                <div class="alert alert-danger alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+
+            {# Informations de l'utilisateur #}
             <div class="card mb-4">
                 <div class="card-header bg-primary text-white">
                     <h5 class="mb-0">Informations de l'utilisateur</h5>
@@ -27,10 +43,20 @@
                             <p><strong>ID :</strong> {{ utilisateur.id }}</p>
                             <p><strong>Pseudo :</strong> {{ utilisateur.pseudo }}</p>
                             <p><strong>Email :</strong> {{ utilisateur.email }}</p>
-                            <p><strong>État du compte :</strong> 
-                                <span class="badge bg-warning">{{ utilisateur.etatCompte }}</span>
+                            <p><strong>État du compte :</strong>
+                                {% if utilisateur.etatCompte == 'ACTIF' %}
+                                    <span class="badge bg-success">Actif</span>
+                                {% elseif utilisateur.etatCompte == 'DESACTIVE' %}
+                                    <span class="badge bg-danger">Désactivé</span>
+                                {% elseif utilisateur.etatCompte == 'DEMANDE_COMPLEMENT' %}
+                                    <span class="badge bg-warning">Complément demandé</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">En attente</span>
+                                {% endif %}
                             </p>
-                            <p><strong>Compte vérifié :</strong> 
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Vérifié :</strong>
                                 {% if utilisateur.isVerified %}
                                     <span class="badge bg-success">Oui</span>
                                 {% else %}
@@ -38,119 +64,67 @@
                                 {% endif %}
                             </p>
                         </div>
-                        <div class="col-md-6">
-                            {# Afficher les infos du profil si elles existent #}
-                            {% if utilisateur.profil %}
-                                <p><strong>Âge :</strong> {{ utilisateur.profil.age ?? 'Non renseigné' }}</p>
-                                <p><strong>Genre :</strong> {{ utilisateur.profil.genre ?? 'Non renseigné' }}</p>
-                                <p><strong>Ville :</strong> {{ utilisateur.profil.ville ?? 'Non renseignée' }}</p>
-                            {% else %}
-                                <p class="text-muted">Profil non complété</p>
-                            {% endif %}
-                        </div>
                     </div>
                 </div>
             </div>
 
+            {# Document d'identité #}
             <div class="card mb-4">
                 <div class="card-header bg-info text-white">
                     <h5 class="mb-0">Document d'identité</h5>
                 </div>
                 <div class="card-body">
                     {% if utilisateur.pieceIdentitePath %}
-                        <div class="text-center">
-                            <p class="mb-3">
-                                <strong>Document fourni :</strong> 
-                                <span class="badge bg-success">
-                                    <i class="bi bi-file-earmark-check"></i> Disponible
-                                </span>
-                            </p>
-                            <img src="{{ asset(utilisateur.pieceIdentitePath) }}" 
-                                 alt="Document d'identité de {{ utilisateur.pseudo }}"
-                                 class="img-fluid border border-2 rounded shadow"
-                                 style="max-width: 600px;">
-                            <p class="mt-3">
-                                <a href="{{ asset(utilisateur.pieceIdentitePath) }}" 
-                                   target="_blank" 
-                                   class="btn btn-sm btn-outline-primary">
-                                    <i class="bi bi-zoom-in"></i> Voir en grand
-                                </a>
-                            </p>
-                        </div>
+                        <img src="{{ asset(utilisateur.pieceIdentitePath) }}"
+                             alt="Document d'identité"
+                             class="img-fluid border"
+                             style="max-width: 100%; max-height: 500px;">
                     {% else %}
-                        <div class="alert alert-danger">
-                            <i class="bi bi-exclamation-triangle"></i> 
-                            Aucun document d'identité n'a été fourni par cet utilisateur.
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            Aucun document d'identité n'a été fourni.
                         </div>
                     {% endif %}
                 </div>
             </div>
 
+            {# Actions du modérateur #}
             <div class="card mb-4">
-                <div class="card-header bg-success text-white">
-                    <h5 class="mb-0">Actions de modération</h5>
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">Actions</h5>
                 </div>
                 <div class="card-body">
                     <div class="row">
-                        {# Bouton Valider #}
                         <div class="col-md-4">
-                            <div class="card text-center h-100">
-                                <div class="card-body">
-                                    <h5 class="card-title text-success">
-                                        <i class="bi bi-check-circle"></i> Valider
-                                    </h5>
-                                    <p class="card-text small">
-                                        Activer le compte et envoyer un email de confirmation à l'utilisateur.
-                                    </p>
-                                    <form method="post" action="{{ path('app_moderation_valider', {'id': utilisateur.id}) }}" 
-                                          onsubmit="return confirm('Êtes-vous sûr de vouloir valider cette inscription ?');">
-                                        <input type="hidden" name="_token" value="{{ csrf_token('valider' ~ utilisateur.id) }}">
-                                        <button type="submit" class="btn btn-success w-100">
-                                            <i class="bi bi-check-lg"></i> Valider l'inscription
-                                        </button>
-                                    </form>
-                                </div>
-                            </div>
+                            <form method="post" action="{{ path('app_moderation_valider', {'id': utilisateur.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('valider' ~ utilisateur.id) }}">
+                                <button type="submit" class="btn btn-success w-100"
+                                        {% if utilisateur.isVerified %}disabled{% endif %}>
+                                    <i class="bi bi-check-circle"></i> Valider l'inscription
+                                </button>
+                            </form>
                         </div>
-
-                        {# Bouton Refuser #}
                         <div class="col-md-4">
-                            <div class="card text-center h-100">
-                                <div class="card-body">
-                                    <h5 class="card-title text-danger">
-                                        <i class="bi bi-x-circle"></i> Refuser
-                                    </h5>
-                                    <p class="card-text small">
-                                        Supprimer le compte et envoyer un email de refus avec motif.
-                                    </p>
-                                    <button type="button" class="btn btn-danger w-100" data-bs-toggle="modal" data-bs-target="#refuserModal">
-                                        <i class="bi bi-x-lg"></i> Refuser l'inscription
-                                    </button>
-                                </div>
-                            </div>
+                            <button type="button" class="btn btn-danger w-100"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#refuserModal"
+                                    {% if utilisateur.isVerified %}disabled{% endif %}>
+                                <i class="bi bi-x-circle"></i> Refuser l'inscription
+                            </button>
                         </div>
-
-                        {# Bouton Demander complément #}
                         <div class="col-md-4">
-                            <div class="card text-center h-100">
-                                <div class="card-body">
-                                    <h5 class="card-title text-warning">
-                                        <i class="bi bi-question-circle"></i> Demander complément
-                                    </h5>
-                                    <p class="card-text small">
-                                        Demander un document complémentaire ou plus lisible.
-                                    </p>
-                                    <button type="button" class="btn btn-warning w-100" data-bs-toggle="modal" data-bs-target="#complementModal">
-                                        <i class="bi bi-envelope"></i> Demander un complément
-                                    </button>
-                                </div>
-                            </div>
+                            <button type="button" class="btn btn-warning w-100"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#complementModal"
+                                    {% if utilisateur.isVerified %}disabled{% endif %}>
+                                <i class="bi bi-file-earmark-plus"></i> Demander un complément
+                            </button>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div class="mt-4">
+            <div class="mt-3">
                 <a href="{{ path('app_moderation_inscriptions') }}" class="btn btn-secondary">
                     <i class="bi bi-arrow-left"></i> Retour à la liste
                 </a>
@@ -159,93 +133,72 @@
     </div>
 </div>
 
-{# Modal pour refuser l'inscription #}
-<div class="modal fade" id="refuserModal" tabindex="-1" aria-labelledby="refuserModalLabel" aria-hidden="true">
+{# Modal pour le refus #}
+<div class="modal fade" id="refuserModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">Refuser l'inscription</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
             <form method="post" action="{{ path('app_moderation_refuser', {'id': utilisateur.id}) }}">
-                <div class="modal-header bg-danger text-white">
-                    <h5 class="modal-title" id="refuserModalLabel">
-                        <i class="bi bi-x-circle"></i> Refuser l'inscription
-                    </h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
                 <div class="modal-body">
                     <input type="hidden" name="_token" value="{{ csrf_token('refuser' ~ utilisateur.id) }}">
-                    
-                    <div class="alert alert-warning">
-                        <i class="bi bi-exclamation-triangle"></i> 
-                        <strong>Attention :</strong> Cette action supprimera définitivement le compte de <strong>{{ utilisateur.pseudo }}</strong>.
-                    </div>
-
                     <div class="mb-3">
-                        <label for="motifRefus" class="form-label">
-                            Motif du refus <span class="text-danger">*</span>
-                        </label>
-                        <textarea class="form-control" 
-                                  id="motifRefus" 
-                                  name="motif" 
-                                  rows="4" 
+                        <label for="motifRefus" class="form-label">Motif du refus (obligatoire) :</label>
+                        <textarea class="form-control"
+                                  id="motifRefus"
+                                  name="motif"
+                                  rows="3"
                                   required
-                                  placeholder="Expliquez pourquoi l'inscription est refusée (document illisible, non conforme, etc.)"></textarea>
-                        <div class="form-text">
-                            Ce motif sera envoyé par email à l'utilisateur.
-                        </div>
+                                  placeholder="Ex : Document d'identité illisible"></textarea>
+                    </div>
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        Cette action désactivera le compte. L'utilisateur recevra un email avec le motif.
                     </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
-                    <button type="submit" class="btn btn-danger">
-                        <i class="bi bi-x-lg"></i> Confirmer le refus
-                    </button>
+                    <button type="submit" class="btn btn-danger">Confirmer le refus</button>
                 </div>
             </form>
         </div>
     </div>
 </div>
 
-{# Modal pour demander un complément #}
-<div class="modal fade" id="complementModal" tabindex="-1" aria-labelledby="complementModalLabel" aria-hidden="true">
+{# Modal pour demande de complément #}
+<div class="modal fade" id="complementModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
+            <div class="modal-header bg-warning">
+                <h5 class="modal-title">Demander un complément</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
             <form method="post" action="{{ path('app_moderation_complement', {'id': utilisateur.id}) }}">
-                <div class="modal-header bg-warning">
-                    <h5 class="modal-title" id="complementModalLabel">
-                        <i class="bi bi-question-circle"></i> Demander un complément
-                    </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
                 <div class="modal-body">
                     <input type="hidden" name="_token" value="{{ csrf_token('complement' ~ utilisateur.id) }}">
-                    
-                    <div class="alert alert-info">
-                        <i class="bi bi-info-circle"></i> 
-                        L'utilisateur <strong>{{ utilisateur.pseudo }}</strong> recevra un email lui demandant de fournir un document complémentaire.
-                    </div>
-
                     <div class="mb-3">
-                        <label for="motifComplement" class="form-label">
-                            Message à envoyer <span class="text-danger">*</span>
-                        </label>
-                        <textarea class="form-control" 
-                                  id="motifComplement" 
-                                  name="motif" 
-                                  rows="4" 
+                        <label for="motifComplement" class="form-label">Raison de la demande (obligatoire) :</label>
+                        <textarea class="form-control"
+                                  id="motifComplement"
+                                  name="motif"
+                                  rows="3"
                                   required
-                                  placeholder="Précisez quel document est nécessaire ou pourquoi le document fourni n'est pas acceptable (illisible, incomplet, etc.)"></textarea>
-                        <div class="form-text">
-                            Ce message sera envoyé par email à l'utilisateur.
-                        </div>
+                                  placeholder="Ex : Photo floue, merci de fournir un document plus lisible"></textarea>
+                    </div>
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i>
+                        L'utilisateur recevra un email lui demandant de fournir un nouveau document.
                     </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
-                    <button type="submit" class="btn btn-warning">
-                        <i class="bi bi-envelope"></i> Envoyer la demande
-                    </button>
+                    <button type="submit" class="btn btn-warning">Envoyer la demande</button>
                 </div>
             </form>
         </div>
     </div>
 </div>
+
 {% endblock %}
