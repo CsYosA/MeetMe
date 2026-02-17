@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Résultat de votre inscription</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background-color: #e91e63;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 5px 5px 0 0;
+        }
+        .content {
+            background-color: #f9f9f9;
+            padding: 30px;
+            border: 1px solid #ddd;
+            border-top: none;
+            border-radius: 0 0 5px 5px;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #28a745;
+        }
+        .danger {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #dc3545;
+        }
+        .warning {
+            background-color: #fff3cd;
+            color: #856404;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #ffc107;
+        }
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            text-align: center;
+            color: #666;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>💕 App Rencontre</h1>
+    </div>
+
+    <div class="content">
+        <p>Bonjour <strong>{{ pseudo }}</strong>,</p>
+
+        {% if action == 'valider' %}
+            <div class="success">
+                <h2>✅ Inscription validée</h2>
+                <p>Votre inscription a été <strong>validée</strong> par notre équipe de modération.</p>
+                <p>Votre compte est maintenant <strong>actif</strong> et vous pouvez vous connecter pour commencer à utiliser l'application !</p>
+            </div>
+            <p style="margin-top: 20px;">
+                Nous vous souhaitons de belles rencontres sur notre plateforme ! 💕
+            </p>
+
+        {% elseif action == 'refuser' %}
+            <div class="danger">
+                <h2>❌ Inscription refusée</h2>
+                <p>Malheureusement, votre inscription a été <strong>refusée</strong>.</p>
+                <p><strong>Motif :</strong> {{ motif }}</p>
+            </div>
+            <p style="margin-top: 20px;">
+                Si vous pensez qu'il s'agit d'une erreur ou si vous souhaitez plus d'informations,
+                n'hésitez pas à nous contacter.
+            </p>
+
+        {% elseif action == 'complement' %}
+            <div class="warning">
+                <h2>⚠️ Complément demandé</h2>
+                <p>Un <strong>complément</strong> est nécessaire pour finaliser votre inscription.</p>
+                <p><strong>Raison :</strong> {{ motif }}</p>
+            </div>
+            <p style="margin-top: 20px;">
+                Merci de fournir un nouveau document d'identité en vous connectant à votre compte
+                ou en créant une nouvelle inscription.
+            </p>
+        {% endif %}
+
+        <div class="footer">
+            <p>
+                Cet email a été envoyé automatiquement, merci de ne pas y répondre.<br>
+                Pour toute question, contactez-nous à : <a href="/cdn-cgi/l/email-protection#9feceaefeff0edebdffeefefb2edfaf1fcf0f1ebedfab1fcf0f2"><span class="__cf_email__" data-cfemail="70030500001f0204301100005d02151e131f1e0402155e131f1d">[email&#160;protected]</span></a>
+            </p>
+            <p style="margin-top:

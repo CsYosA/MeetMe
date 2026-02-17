@@ -1,0 +1,118 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Complément de document - Inscription{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h3 class="mb-0">
+                        <i class="bi bi-file-earmark-plus"></i> Complément de document requis
+                    </h3>
+                </div>
+                <div class="card-body">
+                    {# Messages flash #}
+                    {% for message in app.flashes('success') %}
+                        <div class="alert alert-success alert-dismissible fade show">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+
+                    {% for message in app.flashes('danger') %}
+                        <div class="alert alert-danger alert-dismissible fade show">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+
+                    {% for message in app.flashes('info') %}
+                        <div class="alert alert-info alert-dismissible fade show">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+
+                    {# Explication #}
+                    <div class="alert alert-warning">
+                        <h5><i class="bi bi-exclamation-triangle"></i> Action requise</h5>
+                        <p class="mb-0">
+                            Un modérateur a examiné votre inscription et demande un complément de document.
+                        </p>
+                    </div>
+
+                    {# Motif de la demande #}
+                    {% if motif %}
+                        <div class="card mb-4 border-warning">
+                            <div class="card-header bg-light">
+                                <strong>Raison de la demande :</strong>
+                            </div>
+                            <div class="card-body">
+                                <p class="mb-0">{{ motif }}</p>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    {# Instructions #}
+                    <div class="alert alert-info">
+                        <h6><i class="bi bi-info-circle"></i> Instructions</h6>
+                        <ul class="mb-0">
+                            <li>Fournissez un document d'identité valide avec photo</li>
+                            <li>Le document doit être <strong>lisible</strong> et <strong>non flou</strong></li>
+                            <li>Formats acceptés : <strong>JPG, PNG, PDF</strong></li>
+                            <li>Taille maximum : <strong>5 MB</strong></li>
+                        </ul>
+                    </div>
+
+                    {# Formulaire d'upload #}
+                    <form method="post" enctype="multipart/form-data">
+                        <input type="hidden" name="_token" value="{{ csrf_token('upload_document') }}">
+
+                        <div class="mb-4">
+                            <label for="document" class="form-label">
+                                <strong>Nouveau document d'identité</strong>
+                            </label>
+                            <input type="file"
+                                   class="form-control"
+                                   id="document"
+                                   name="document"
+                                   accept="image/jpeg,image/jpg,image/png,application/pdf"
+                                   required>
+                            <div class="form-text">
+                                Formats acceptés : JPG, PNG, PDF (max 5 MB)
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i>
+                            Après l'envoi, votre inscription sera réexaminée par un modérateur.
+                            Vous serez déconnecté et recevrez un email une fois la décision prise.
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-warning btn-lg">
+                                <i class="bi bi-upload"></i> Envoyer le nouveau document
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="mt-3 text-center">
+                        <small class="text-muted">
+                            Besoin d'aide ? Contactez-nous à :
+                            <a href="mailto:support@app-rencontre.com">support@app-rencontre.com</a>
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-3 text-center">
+                <a href="{{ path('app_logout') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-box-arrow-right"></i> Se déconnecter
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
