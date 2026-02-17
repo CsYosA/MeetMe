@@ -9,9 +9,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
 
-/**
- * Listener qui vérifie si le compte est vérifié (is_verified = true) lors de la connexion
- */
+
 #[AsEventListener(event: LoginSuccessEvent::class)]
 class LoginVerificationListener
 {
@@ -29,16 +27,46 @@ class LoginVerificationListener
             return;
         }
 
-        // Vérifier is_verified
-        if (!$user->isVerified()) {
-            // Message flash pour informer l'utilisateur
-            $request = $event->getRequest();
-            $session = $request->getSession();
-            $session->getFlashBag()->add('warning', 'Votre compte est en attente de vérification par un modérateur. Vous recevrez un email une fois votre compte validé.');
-
-            $this->tokenStorage->setToken(null);
-
-            $event->setResponse(new RedirectResponse($this->urlGenerator->generate('app_login')));
+        if ($user->isVerified()) {
+            return;
         }
+
+        $request = $event->getRequest();
+        $session = $request->getSession();
+        $etat = $user->getEtatCompte();
+
+
+        if ($etat === 'DEMANDE_COMPLEMENT') {
+            $session->getFlashBag()->add('warning',
+                'Un complément de document est demandé. Merci d\'envoyer un nouveau document.'
+            );
+
+            $event->setResponse(new RedirectResponse($this->urlGenerator->generate('app_inscription_document')));
+
+
+            return;
+        }
+
+
+        if ($etat === 'DESACTIVE') {
+            $session->getFlashBag()->add('danger',
+                'Votre inscription a été refusée. Consultez votre email pour connaître le motif.'
+            );
+        } else {
+            $session->getFlashBag()->add('warning',
+                'Votre compte est en attente de vérification par un modérateur. Vous recevrez un email une fois votre inscription validée.'
+            );
+        }
+
+        $this->tokenStorage->setToken(null);
+
+        $event->setResponse(new RedirectResponse($this->urlGenerator->generate('app_login')));
     }
+
+
+
+
+
+
+
 }
