@@ -43,10 +43,10 @@ class ProfilType extends AbstractType
                     'title' => 'La ville ne peut contenir que des lettres.',
                 ],
                 'constraints' => [
-                    new Regex([
-                        'pattern' => "/^[\\p{L}][\\p{L}\\s'’-]*$/u",
-                        'message' => 'La ville ne peut contenir que des lettres.',
-                    ]),
+                    new Regex(
+                        pattern: "/^[\\p{L}][\\p{L}\\s'’-]*$/u",
+                        message: 'La ville ne peut contenir que des lettres.',
+                    ),
                 ],
             ])
             // Pensez à corriger la faute de frappe dans l'entité si possible (quartier).
@@ -55,14 +55,14 @@ class ProfilType extends AbstractType
                 'required' => false,
                 'attr' => [
                     'class' => 'form-control',
-                    'pattern' => "[A-Za-zÀ-ÖØ-öø-ÿ'’\\-\\s]+",
-                    'title' => 'Le quartier ne peut contenir que des lettres.',
+                    'pattern' => "[0-9A-Za-zÀ-ÖØ-öø-ÿ'’\\-\\s]+",
+                    'title' => 'Le quartier ne peut contenir que des lettres et des chiffres.',
                 ],
                 'constraints' => [
-                    new Regex([
-                        'pattern' => "/^(|[\\p{L}][\\p{L}\\s'’-]*)$/u",
-                        'message' => 'Le quartier ne peut contenir que des lettres.',
-                    ]),
+                    new Regex(
+                        pattern: "/^(|[\\p{L}\\d][\\p{L}\\d\\s'’-]*)$/u",
+                        message: 'Le quartier ne peut contenir que des lettres et des chiffres.',
+                    ),
                 ],
             ])
             ->add('bio', TextareaType::class, [
