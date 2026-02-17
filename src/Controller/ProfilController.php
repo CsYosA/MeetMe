@@ -68,7 +68,7 @@ class ProfilController extends AbstractController
             $this->addFlash('success', 'Votre profil a été mis à jour avec succès !');
 
             // On redirige vers la même page (ou ailleurs selon le  choix de l'utilisateur après la mise à jour)
-            return $this->redirectToRoute('app_profil_edit');
+            return $this->redirectToRoute('app_profil');
         }
 
         return $this->render('profil/edit.html.twig', [
