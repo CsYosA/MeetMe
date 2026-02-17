@@ -14,6 +14,7 @@ use Symfony\Component\Validator\Constraints\File;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Component\Validator\Constraints\NotNull;
+use Symfony\Component\Validator\Constraints\Regex;
 
 class RegistrationFormType extends AbstractType
 {
@@ -48,17 +49,26 @@ class RegistrationFormType extends AbstractType
             ])
             ->add('plainPassword', PasswordType::class, [
                 'mapped' => false,
-                'attr' => ['autocomplete' => 'new-password'],
+                'attr' => [
+                    'autocomplete' => 'new-password',
+                    'minlength' => 8,
+                    'pattern' => '(?=.*[a-z])(?=.*[A-Z])(?=.*[^A-Za-z0-9]).{8,}',
+                    'title' => '8 caractères minimum, avec 1 majuscule, 1 minuscule et 1 caractère spécial.',
+                ],
                 'constraints' => [
                     new NotBlank([
                         'message' => 'Saisissez un mot de passe valide',
                     ]),
-                    new Length([
-                        'min' => 6,
-                        'minMessage' => 'Le mot de passe doit contenir {{ limit }} caractère ',
+                    new Length(
+                        min: 8,
+                        minMessage: 'Le mot de passe doit contenir au moins {{ limit }} caractères.',
                         // max length allowed by Symfony for security reasons
-                        'max' => 4096,
-                    ]),
+                        max: 4096,
+                    ),
+                    new Regex(
+                        pattern: '/^(?=.*[a-z])(?=.*[A-Z])(?=.*[^\w\s]).+$/',
+                        message: 'Le mot de passe doit contenir au moins une majuscule, une minuscule et un caractère spécial.',
+                    ),
                 ],
             ])
         ;
