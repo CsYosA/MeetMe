@@ -52,9 +52,9 @@
                             <td>{{ profil.quartier|default('Non renseigné') }}</td>
                         </tr>
                         <tr>
-                            <th>Bio :</th>
-                            {#On utilise profil.bio au lieu de profil.description #}
-                            <td>{{ profil.bio|default('Aucune bio.') }}</td>
+                            <th>Ma Bio :</th>
+                            {# On garde l'amélioration du camarade (nl2br) #}
+                            <td>{{ profil.bio|default('Aucune bio rédigée pour le moment.')|nl2br }}</td>
                         </tr>
                         <tr>
                             <th>Centres d'intérêt :</th>
