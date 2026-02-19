@@ -1,0 +1,84 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon Profil - {{ user.pseudo }}{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-4">
+            {# Section Photo #}
+            <div class="card shadow">
+                <div class="card-body text-center">
+                    {% if profil.photos|length > 0 %}
+                        <img src="{{ asset('uploads/photos/' ~ profil.photos|first.url) }}" class="img-fluid rounded shadow-sm" alt="Photo de profil">
+                    {% else %}
+                        <img src="https://ui-avatars.com/api/?name={{ user.pseudo }}&size=200" class="img-fluid rounded" alt="Avatar">
+                    {% endif %}
+                    <h3 class="mt-3">{{ user.pseudo }}</h3>
+                    <p class="text-muted">{{ user.email }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Mes Informations</h5>
+                    <a href="{{ path('app_profil_edit') }}" class="btn btn-sm btn-light">Modifier</a>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <tr>
+                            <th>Genre :</th>
+                            <td>{{ profil.genre|default('Non renseigné') }}</td>
+                        </tr>
+                        <tr>
+                            <th>Âge :</th>
+                            <td>
+                                {# On utilise profil.age qui est calculé automatiquement en PHP #}
+                                {% if profil.age %}
+                                    {{ profil.age }} ans
+                                {% else %}
+                                    Non renseigné
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Ville :</th>
+                            <td>{{ profil.ville|default('Non renseignée') }}</td>
+                        </tr>
+                        <tr>
+                            <th>Quartier :</th>
+                            <td>{{ profil.quartier|default('Non renseigné') }}</td>
+                        </tr>
+                        <tr>
+                            <th>Ma Bio :</th>
+                            {# On garde l'amélioration du camarade (nl2br) #}
+                            <td>{{ profil.bio|default('Aucune bio rédigée pour le moment.')|nl2br }}</td>
+                        </tr>
+                        <tr>
+                            <th>Centres d'intérêt :</th>
+                            <td>
+                                {# Affichage des centres d'intérêt sous forme de badges #}
+                                {% if profil.centreInterets is not empty %}
+                                    {% for interet in profil.centreInterets %}
+                                        <span class="badge bg-primary me-1">{{ interet.libelle }}</span>
+                                    {% endfor %}
+                                {% else %}
+                                    <span class="text-muted">Aucun centre d'intérêt</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    </table>
+
+                    <div class="mt-4 text-center">
+                        <a href="{{ path('app_profil_add_photo') }}" class="btn btn-outline-success">
+                            <i class="bi bi-camera"></i> Ajouter une photo
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
