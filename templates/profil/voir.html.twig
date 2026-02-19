@@ -41,8 +41,9 @@
                             <td>{{ profil.ville|default('Non renseignée') }}</td>
                         </tr>
                         <tr>
-                            <th>Description :</th>
-                            <td>{{ profil.description|default('Aucune description.') }}</td>
+                            <th>Ma Bio :</th>
+                            {# On utilise profil.bio maintenant, avec nl2br pour les sauts de ligne #}
+                            <td>{{ profil.bio|default('Aucune bio rédigée pour le moment.')|nl2br }}</td>
                         </tr>
                     </table>
 
