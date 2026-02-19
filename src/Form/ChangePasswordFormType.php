@@ -30,8 +30,9 @@ class ChangePasswordFormType extends AbstractType
                             'message' => 'Please enter a password',
                         ]),
                         new Length([
-                            'min' => 12,
-                            'minMessage' => 'Your password should be at least {{ limit }} characters',
+                            'min' => 8,
+                            'pattern' => '(?=.*[a-z])(?=.*[A-Z])(?=.*[^A-Za-z0-9]).{8,}',
+                            'title' => '8 caractères minimum, avec 1 majuscule, 1 minuscule et 1 caractère spécial.',
                             // max length allowed by Symfony for security reasons
                             'max' => 4096,
                         ]),
