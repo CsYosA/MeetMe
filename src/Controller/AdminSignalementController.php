@@ -54,6 +54,27 @@ class AdminSignalementController extends AbstractController
         $signalement->setMotifAdmin($motif);
         $signalement->setStatut('traité');
 
+        if ($signalement->getAuteur()) {
+            $emailAuteur = (new TemplatedEmail())
+                ->from(new Address('admin@app-rencontre.com', 'Modération - App Rencontre'))
+                ->to((string) $signalement->getAuteur()->getEmail())
+                ->subject('Mise à jour de votre signalement')
+                ->html('<p>Bonjour, votre signalement du ' . $signalement->getDateCreation()->format('d/m/Y') . ' a été traité par un modérateur.</p><p>Décision prise : <strong>' . strtoupper($decision) . '</strong>.</p>');
+            
+            $mailer->send($emailAuteur);
+        }
+
+    
+        if (($decision === 'avertir' || $decision === 'bloquer') && $signalement->getCible()) {
+            $emailCible = (new TemplatedEmail())
+                ->from(new Address('admin@app-rencontre.com', 'Modération - App Rencontre'))
+                ->to((string) $signalement->getCible()->getEmail())
+                ->subject('Avertissement de modération')
+                ->html('<p>Bonjour, suite à un signalement concernant votre comportement, notre équipe de modération a pris la décision suivante : <strong>' . strtoupper($decision) . '</strong>.</p><p>Motif de la modération : ' . $motif . '</p><p>Merci de respecter les conditions d\'utilisation de notre application.</p>');
+            
+            $mailer->send($emailCible);
+        }
+
         $em->flush();
 
         $this->addFlash('success', 'Le signalement a été traité. Les utilisateurs seront notifiés.');
