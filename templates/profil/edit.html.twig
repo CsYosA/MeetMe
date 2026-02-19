@@ -21,7 +21,7 @@
 
                         <div class="row mb-3">
                             <div class="col-md-6">
-                                {{ form_row(form.age) }}
+                                {{ form_row(form.dateNaissance) }}
                             </div>
                             <div class="col-md-6">
                                 {{ form_row(form.genre) }}
@@ -65,4 +65,41 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block javascripts %}
+    {# Si ton layout parent a des scripts, on les garde #}
+    {% if block('javascripts', 'base.html.twig') is defined %}
+        {{ parent() }}
+    {% endif %}
+    
+    {# Cette balise stocke les résultats de l'API #}
+    <datalist id="villes-list"></datalist>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const villeInput = document.getElementById('ville-input');
+            const dataList = document.getElementById('villes-list');
+
+            if(villeInput) {
+                villeInput.addEventListener('input', function() {
+                    const saisie = this.value;
+                    
+                    // On cherche à partir de 2 lettres pour ne pas saturer l'API
+                    if (saisie.length >= 2) {
+                        fetch(`https://geo.api.gouv.fr/communes?nom=${saisie}&fields=nom&boost=population&limit=5`)
+                            .then(response => response.json())
+                            .then(data => {
+                                dataList.innerHTML = ''; // On vide les anciennes suggestions
+                                data.forEach(ville => {
+                                    const option = document.createElement('option');
+                                    option.value = ville.nom;
+                                    dataList.appendChild(option);
+                                });
+                            });
+                    }
+                });
+            }
+        });
+    </script>
 {% endblock %}

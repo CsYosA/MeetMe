@@ -13,17 +13,34 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\Regex;
+use Symfony\Component\Form\Extension\Core\Type\DateType;
+use Symfony\Component\Validator\Constraints\LessThanOrEqual;
 
 class ProfilType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        $dateMax = new \DateTime('-18 years');
+
         $builder
-        //age avec validation pour être sûr que l'utilisateur a au moins 18 ans
-            ->add('age', IntegerType::class, [
-                'label' => 'Votre âge',
-                'attr' => ['class' => 'form-control', 'min' => 18]
+        
+       ->add('dateNaissance', DateType::class, [
+                'label' => 'Date de naissance',
+                'widget' => 'single_text', 
+                'attr' => [
+                    'class' => 'form-control',
+                    // On dit au calendrier : "On ne peut pas aller plus loin que 2008"
+                    'max' => $dateMax->format('Y-m-d') 
+                ],
+                'constraints' => [
+                    new LessThanOrEqual([
+                        // On vérifie côté serveur que la date est bien inférieure ou égale à il y a 18 ans
+                        'value' => 'today - 18 years',
+                        'message' => 'Vous devez avoir au moins 18 ans pour vous inscrire.'
+                    ])
+                ]
             ])
+
             // Le genre avec des choix prédéfinis
             ->add('genre', ChoiceType::class, [
                 'label' => 'Genre',
@@ -35,36 +52,28 @@ class ProfilType extends AbstractType
                 'attr' => ['class' => 'form-select']
             ])
             // La ville de résidence
-            ->add('ville', TextType::class, [
-                'label' => 'Ville',
-                'attr' => [
-                    'class' => 'form-control',
-                    'pattern' => "[A-Za-zÀ-ÖØ-öø-ÿ'’\\-\\s]+",
-                    'title' => 'La ville ne peut contenir que des lettres.',
-                ],
-                'constraints' => [
-                    new Regex(
-                        pattern: "/^[\\p{L}][\\p{L}\\s'’-]*$/u",
-                        message: 'La ville ne peut contenir que des lettres.',
-                    ),
-                ],
-            ])
-            // Pensez à corriger la faute de frappe dans l'entité si possible (quartier).
-            ->add('quartier', TextType::class, [
-                'label' => 'Quartier',
+           ->add('ville', TextType::class, [
                 'required' => false,
                 'attr' => [
                     'class' => 'form-control',
-                    'pattern' => "[0-9A-Za-zÀ-ÖØ-öø-ÿ'’\\-\\s]+",
-                    'title' => 'Le quartier ne peut contenir que des lettres et des chiffres.',
-                ],
+                    'id' => 'ville-input', // Requis pour le Javascript
+                    'list' => 'villes-list', // Relie à la liste de suggestions
+                    'autocomplete' => 'off',
+                    'placeholder' => 'Commencez à taper...'
+                ]
+            ])
+            // Pensez à corriger la faute de frappe dans l'entité si possible (quartier).
+           ->add('quartier', TextType::class, [
+                'required' => false,
+                'attr' => ['class' => 'form-control'],
                 'constraints' => [
                     new Regex(
-                        pattern: "/^(|[\\p{L}\\d][\\p{L}\\d\\s'’-]*)$/u",
-                        message: 'Le quartier ne peut contenir que des lettres et des chiffres.',
+                        pattern: "/^[a-zA-Z0-9\s\-éèàçùîï]+$/",
+                        message: "Le quartier ne peut contenir que des lettres et des chiffres (pas de @, #, etc.)."
                     ),
                 ],
             ])
+
             ->add('bio', TextareaType::class, [
                 'label' => 'Votre bio',
                 'required' => false,

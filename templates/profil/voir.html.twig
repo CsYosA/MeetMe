@@ -34,15 +34,40 @@
                         </tr>
                         <tr>
                             <th>Âge :</th>
-                            <td>{{ profil.age|default('Non renseigné') }} ans</td>
+                            <td>
+                                {# On utilise profil.age qui est calculé automatiquement en PHP #}
+                                {% if profil.age %}
+                                    {{ profil.age }} ans
+                                {% else %}
+                                    Non renseigné
+                                {% endif %}
+                            </td>
                         </tr>
                         <tr>
                             <th>Ville :</th>
                             <td>{{ profil.ville|default('Non renseignée') }}</td>
                         </tr>
                         <tr>
-                            <th>Description :</th>
-                            <td>{{ profil.description|default('Aucune description.') }}</td>
+                            <th>Quartier :</th>
+                            <td>{{ profil.quartier|default('Non renseigné') }}</td>
+                        </tr>
+                        <tr>
+                            <th>Bio :</th>
+                            {#On utilise profil.bio au lieu de profil.description #}
+                            <td>{{ profil.bio|default('Aucune bio.') }}</td>
+                        </tr>
+                        <tr>
+                            <th>Centres d'intérêt :</th>
+                            <td>
+                                {# Affichage des centres d'intérêt sous forme de badges #}
+                                {% if profil.centreInterets is not empty %}
+                                    {% for interet in profil.centreInterets %}
+                                        <span class="badge bg-primary me-1">{{ interet.libelle }}</span>
+                                    {% endfor %}
+                                {% else %}
+                                    <span class="text-muted">Aucun centre d'intérêt</span>
+                                {% endif %}
+                            </td>
                         </tr>
                     </table>
 

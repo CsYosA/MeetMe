@@ -70,7 +70,7 @@ class ProfilControllerTest extends WebTestCase
         self::assertResponseIsSuccessful(); // Vérifie que la page d'édition du profil est accessible
 
         $this->client->submitForm('Enregistrer', [
-            'profil[age]' => 27,
+            'profil[dateNaissance]' => '1995-06-15',
             'profil[genre]' => 'Homme',
             'profil[ville]' => 'Paris',
             'profil[quartier]' => '19ème arrondissement',
