@@ -28,7 +28,7 @@
                 <div class="collapse navbar-collapse" id="navbarNav">
                     <ul class="navbar-nav ms-auto">
                         <li class="nav-item">
-                            <a class="nav-link" href="{{ path('app_home') }}">Accueil</a>
+                            <a class="nav-link" href="{{ app.user ? path('app_discover') : path('app_home') }}">Accueil</a>
                         </li>
 
                         {% if app.user %}
@@ -39,7 +39,7 @@
 
                             {% if is_granted('ROLE_MODERATOR') %}
                                 <li class="nav-item">
-                                    <a class="nav-link text-warning" href="{{ path('app_moderation_inscriptions') }}">Modération</a>
+                                    <a class="nav-link text-warning" href="{{ path('app_moderation_home') }}">Modération</a>
                                 </li>
                             {% endif %}
 

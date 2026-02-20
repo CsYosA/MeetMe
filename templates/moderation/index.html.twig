@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Espace Moderation{% endblock %}
+
+{% block body %}
+    <div class="container py-4">
+        <h1 class="h4 mb-4">Espace modération</h1>
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <p class="text-muted mb-4">Choisissez le panel moderation à ouvrir.</p>
+
+                <div class="d-flex flex-column flex-md-row gap-3">
+                    <a href="{{ path('app_moderation_inscriptions') }}" class="btn btn-primary">
+                        Modération des inscriptions
+                    </a>
+                    <a href="{{ path('app_admin_signalements') }}" class="btn btn-primary">
+                        Modération des signalements
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

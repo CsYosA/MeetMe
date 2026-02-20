@@ -18,6 +18,12 @@ use Symfony\Component\Mime\Address;
 #[IsGranted('ROLE_MODERATOR')]
 class ModerationController extends AbstractController
 {
+    #[Route('', name: 'app_moderation_home')]
+    public function index(): Response
+    {
+        return $this->render('moderation/index.html.twig');
+    }
+
     /**
      * Liste des inscriptions en attente de validation
      */
