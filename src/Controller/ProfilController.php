@@ -116,7 +116,7 @@ class ProfilController extends AbstractController
             'form' => $form->createView(),
         ]);
     }
-    
+    /*
     #[Route('/test-email', name: 'app_test_email')]
     public function testEmail(MailerInterface $mailer): Response
     {
@@ -131,4 +131,5 @@ class ProfilController extends AbstractController
 
         return new Response('Email envoyé avec succès !.');
     }
+        */
 }
