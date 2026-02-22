@@ -14,12 +14,12 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use App\Service\NotificationService;
 
 class RegistrationController extends AbstractController
 {
     #[Route('/register', name: 'app_register')]
-    public function register(Request $request,Security $security,UserPasswordHasherInterface $userPasswordHasher,EntityManagerInterface $entityManager) {
-        // Si un utilisateur déjà connecté et ouvre /register à la main 
+public function register(Request $request, Security $security, UserPasswordHasherInterface $userPasswordHasher, EntityManagerInterface $entityManager, NotificationService $notifService) {        // Si un utilisateur déjà connecté et ouvre /register à la main 
         if ($this->getUser() && !$request->query->getBoolean('logged_out')) {
             $logoutResponse = $security->logout(false);  // on le déconnecte pour eviter conflit avec le nouveau compte 
             if (!$logoutResponse instanceof Response) {
@@ -75,6 +75,14 @@ class RegistrationController extends AbstractController
             $user->setPieceIdentitePath('uploads/identity-cards/'.$identityFileName);
             $entityManager->persist($user);
             $entityManager->flush();
+
+            $notifService->envoyerEmailSiAutorise(
+                $user, 
+                'Bienvenue sur App Rencontre ! 💖', 
+                '<h1>Bienvenue ' . $user->getPseudo() . ' !</h1>
+                 <p>Ton compte a bien été créé.</p>
+                 <p>Nos modérateurs vont vérifier ton document d\'identité très prochainement. En attendant, tu peux déjà commencer à compléter ton profil !</p>'
+            );
 
             return $this->redirectToRoute('app_profil_edit');
         }
