@@ -32,6 +32,45 @@
                         </li>
 
                         {% if app.user %}
+                        
+                            {# On compte combien de notifications ne sont pas encore lues #}
+                            {% set unread_notifs = app.user.appNotifications|filter(n => not n.estLu) %}
+                            
+                            <li class="nav-item dropdown me-2">
+                                <a class="nav-link" href="#" id="notifDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" style="position: relative;">
+                                    <i class="bi bi-bell-fill" style="font-size: 1.3rem;"></i>
+                                    
+                                    {# S'il y a des non-lues, on affiche la pastille rouge #}
+                                    {% if unread_notifs|length > 0 %}
+                                        <span class="position-absolute top-10 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem;">
+                                            {{ unread_notifs|length }}
+                                        </span>
+                                    {% endif %}
+                                </a>
+                                
+                                <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="notifDropdown" style="width: 320px; max-height: 400px; overflow-y: auto;">
+                                    <li class="dropdown-header fw-bold">Mes Notifications</li>
+                                    
+                                    {# On trie pour avoir les plus récentes en haut #}
+                                    {% set all_notifs = app.user.appNotifications|sort((a, b) => b.dateCreation <=> a.dateCreation) %}
+                                    
+                                    {% if all_notifs|length > 0 %}
+                                        {# On affiche seulement les 5 plus récentes pour ne pas surcharger #}
+                                        {% for notif in all_notifs|slice(0, 5) %}
+                                            <li>
+                                                <a class="dropdown-item {% if not notif.estLu %}bg-light fw-bold{% endif %}" href="{{ notif.lien }}" style="white-space: normal; font-size: 0.9rem; border-bottom: 1px solid #eee;">
+                                                    {{ notif.message }}
+                                                    <br>
+                                                    <small class="text-muted">{{ notif.dateCreation|date('d/m/Y à H:i') }}</small>
+                                                </a>
+                                            </li>
+                                        {% endfor %}
+                                    {% else %}
+                                        <li><span class="dropdown-item text-muted text-center py-3" style="font-size: 0.9rem;">Aucune notification</span></li>
+                                    {% endif %}
+                                </ul>
+                            </li>
+
                             {# Liens pour les personnes connectées #}
                             <li class="nav-item">
                                 <a class="nav-link" href="{{ path('app_profil') }}">Mon Profil</a>
