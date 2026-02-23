@@ -58,7 +58,7 @@
                                         {# On affiche seulement les 5 plus récentes pour ne pas surcharger #}
                                         {% for notif in all_notifs|slice(0, 5) %}
                                             <li>
-                                                <a class="dropdown-item {% if not notif.estLu %}bg-light fw-bold{% endif %}" href="{{ notif.lien }}" style="white-space: normal; font-size: 0.9rem; border-bottom: 1px solid #eee;">
+                                                <a class="dropdown-item {% if not notif.estLu %}bg-light fw-bold{% endif %}" href="{{ path('app_notification_read', {'id': notif.id}) }}" style="white-space: normal; font-size: 0.9rem; border-bottom: 1px solid #eee;">
                                                     {{ notif.message }}
                                                     <br>
                                                     <small class="text-muted">{{ notif.dateCreation|date('d/m/Y à H:i') }}</small>
@@ -76,7 +76,7 @@
                             <li class="nav-item">
                                 <a class="nav-link fw-bold text-danger" href="{{ path('app_mes_matchs') }}">Mes Matchs</a>
                             </li>
-                            
+
                             <li class="nav-item">
                                 <a class="nav-link" href="{{ path('app_profil') }}">Mon Profil</a>
                             </li>
