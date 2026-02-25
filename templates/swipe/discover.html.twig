@@ -57,10 +57,17 @@
                         {% endif %}
                     </div>
                     
-                    {# Bouton pour voir le profil détaillé #}
-                    <a href="{{ path('app_profil_public', {'id': targetUser.id}) }}" class="btn btn-sm btn-light rounded-circle shadow" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
-                        <i class="bi bi-info-lg fs-5"></i>
-                    </a>
+                    <div class="d-flex gap-2">
+                        {# Bouton pour voir le profil détaillé (/profil/{id}) #}
+                        <a href="{{ path('app_profil_public', {'id': targetUser.id}) }}" class="btn btn-sm btn-light rounded-circle shadow" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;" title="Voir le profil">
+                            <i class="bi bi-info-lg fs-5"></i>
+                        </a>
+
+                        {# Bouton pour ouvrir le formulaire de signalement #}
+                        <a href="{{ path('app_signalement_new', {'id': targetUser.id}) }}" class="btn btn-sm btn-danger rounded-circle shadow" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;" title="Signaler ce profil">
+                            <i class="bi bi-flag-fill fs-6"></i>
+                        </a>
+                    </div>
                 </div>
 
             </div>
