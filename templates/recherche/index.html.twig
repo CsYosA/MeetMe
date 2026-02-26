@@ -1,0 +1,42 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<div class="container mt-4">
+    <h2>Rechercher un profil</h2>
+
+    <div class="card p-3 mb-4 bg-light shadow-sm">
+        {{ form_start(form) }}
+            <div class="row">
+                <div class="col-md-3">{{ form_row(form.ageMin) }}</div>
+                <div class="col-md-3">{{ form_row(form.ageMax) }}</div>
+                <div class="col-md-6">{{ form_row(form.genres) }}</div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">{{ form_row(form.centresInteret) }}</div>
+            </div>
+            <button type="submit" class="btn btn-primary mt-3 w-100">
+                <i class="bi bi-search"></i> Rechercher
+            </button>
+        {{ form_end(form) }}
+    </div>
+
+    <div class="row mt-4">
+        {% if aucunResultat %}
+            <div class="alert alert-info">{{ aucunResultat }}</div>
+        {% endif %}
+
+        {% for profil in profils %}
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 shadow">
+                    <img src="{{ asset('uploads/photos/' ~ profil.photoPrincipale) }}" class="card-img-top" alt="Photo">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ profil.pseudo }}, {{ profil.age }} ans</h5>
+                        <p class="card-text"><i class="bi bi-geo-alt"></i> {{ profil.ville }}</p>
+                        <a href="{{ path('app_profil_show', {id: profil.id}) }}" class="btn btn-outline-primary btn-sm w-100">Voir profil</a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

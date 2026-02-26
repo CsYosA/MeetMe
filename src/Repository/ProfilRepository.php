@@ -15,6 +15,32 @@ class ProfilRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, Profil::class);
     }
+    public function search(array $filters)
+{
+    $qb = $this->createQueryBuilder('p');
+
+
+    if (!empty($filters['ageMin'])) {
+        $dateMax = new \DateTime();
+        $dateMax->modify('-' . $filters['ageMin'] . ' years');
+        $qb->andWhere('p.dateNaissance <= :dateMax')
+           ->setParameter('dateMax', $dateMax);
+    }
+
+    if (!empty($filters['ageMax'])) {
+        $dateMin = new \DateTime();
+        $dateMin->modify('-' . ($filters['ageMax'] + 1) . ' years');
+        $qb->andWhere('p.dateNaissance >= :dateMin')
+           ->setParameter('dateMin', $dateMin);
+    }
+
+    if (!empty($filters['genres'])) {
+        $qb->andWhere('p.genre IN (:genres)')
+           ->setParameter('genres', $filters['genres']);
+    }
+
+    return $qb->getQuery()->getResult();
+}
 
     //    /**
     //     * @return Profil[] Returns an array of Profil objects
