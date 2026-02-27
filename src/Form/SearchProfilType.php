@@ -15,7 +15,7 @@ class SearchProfilType extends AbstractType
             ->add('ageMin', IntegerType::class, ['required' => false, 'label' => 'Âge minimum'])
             ->add('ageMax', IntegerType::class, ['required' => false, 'label' => 'Âge maximum'])
             ->add('genres', ChoiceType::class, [
-                'choices' => ['Homme' => 'H', 'Femme' => 'F', 'Autre' => 'A'],
+                'choices' => ['Homme' => 'Homme', 'Femme' => 'Femme', 'Autre' => 'Autre'],
                 'expanded' => true, 
                 'multiple' => true,
                 'required' => false

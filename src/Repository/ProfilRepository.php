@@ -6,20 +6,22 @@ use App\Entity\Profil;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
-/**
- * @extends ServiceEntityRepository<Profil>
- */
+
 class ProfilRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Profil::class);
     }
-    public function search(array $filters)
+    public function search(array $filters,$currentUser = null)
 {
     $qb = $this->createQueryBuilder('p');
 
-
+    if ($currentUser) {
+        $qb->andWhere('p.idUtilisateur != :user')
+           ->setParameter('user', $currentUser);
+    }
+   
     if (!empty($filters['ageMin'])) {
         $dateMax = new \DateTime();
         $dateMax->modify('-' . $filters['ageMin'] . ' years');
