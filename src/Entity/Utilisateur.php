@@ -65,8 +65,16 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(options: ['default' => false])]
     private bool $is_verified = false;
 
-#[ORM\Column(length: 255, nullable: true)]
-private ?string $piece_identite_path = null;
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $piece_identite_path = null;
+    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $inscriptionDecisionAt = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $inscriptionDecisionBy = null;
+
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $inscriptionMotif = null;
 
 
 
@@ -129,7 +137,9 @@ private ?string $piece_identite_path = null;
 
     public function getRoles(): array
     {
-        return ['ROLE_USER'];
+        $roles = $this->roles;
+        $roles[] = 'ROLE_USER';
+        return array_values(array_unique($roles));
     }
 
     public function eraseCredentials(): void
@@ -336,6 +346,39 @@ private ?string $piece_identite_path = null;
     {
         $this->piece_identite_path = $piece_identite_path;
 
+        return $this;
+    }
+
+    public function getInscriptionDecisionAt(): ?\DateTimeImmutable
+    {
+        return $this->inscriptionDecisionAt;
+    }
+
+    public function setInscriptionDecisionAt(?\DateTimeImmutable $inscriptionDecisionAt): static
+    {
+        $this->inscriptionDecisionAt = $inscriptionDecisionAt;
+        return $this;
+    }
+
+    public function getInscriptionDecisionBy(): ?string
+    {
+        return $this->inscriptionDecisionBy;
+    }
+
+    public function setInscriptionDecisionBy(?string $inscriptionDecisionBy): static
+    {
+        $this->inscriptionDecisionBy = $inscriptionDecisionBy;
+        return $this;
+    }
+
+    public function getInscriptionMotif(): ?string
+    {
+        return $this->inscriptionMotif;
+    }
+
+    public function setInscriptionMotif(?string $inscriptionMotif): static
+    {
+        $this->inscriptionMotif = $inscriptionMotif;
         return $this;
     }
 
