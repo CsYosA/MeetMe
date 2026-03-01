@@ -95,7 +95,6 @@ class ModerationController extends AbstractController
         // Enregistrer qui/quand/motif
         $this->enregistrerDecision($utilisateur, null);
 
-        $entityManager->flush();
 
         // Envoyer l'email de validation
         $this->envoyerEmail(
@@ -105,6 +104,7 @@ class ModerationController extends AbstractController
             'emails/inscription_decision.html.twig',
             ['action' => 'valider', 'motif' => null]
         );
+        $entityManager->flush();
 
         $this->addFlash('success', sprintf(
             'L\'inscription de %s a été validée. L\'utilisateur peut maintenant se connecter.',
@@ -138,18 +138,9 @@ class ModerationController extends AbstractController
         }
 
         $pseudo = $utilisateur->getPseudo();
-        $email = $utilisateur->getEmail();
 
-        // Désactiver le compte (pas supprimer, pour garder l'historique)
-        $utilisateur->setEtatCompte('DESACTIVE');
-        $utilisateur->setIsVerified(false);
         $this->supprimerCarteIdentite($utilisateur);
-        // Enregistrer qui/quand/motif
-        $this->enregistrerDecision($utilisateur, $motif);
 
-        $entityManager->flush();
-
-        // Envoyer l'email de refus
         $this->envoyerEmail(
             $mailer,
             $utilisateur,
@@ -157,6 +148,9 @@ class ModerationController extends AbstractController
             'emails/inscription_decision.html.twig',
             ['action' => 'refuser', 'motif' => $motif]
         );
+        $entityManager->remove($utilisateur);
+        $entityManager->flush();
+
 
         $this->addFlash('success', sprintf(
             'L\'inscription de %s a été refusée. Motif : "%s"',
@@ -247,11 +241,16 @@ class ModerationController extends AbstractController
     }
     private function supprimerCarteIdentite(Utilisateur $utilisateur): void{
         $chemin = $utilisateur->getPieceIdentitePath();
-        $fichier = $this->getParameter('kernel.project_dir') . '/public/' . $chemin;
-        if (file_exists($fichier)) {
-            unlink($fichier);
+        if ($chemin) {
+            $fichier = $this->getParameter('kernel.project_dir') . '/public/' . $chemin;
+            if (file_exists($fichier)) {
+                unlink($fichier);
+
+            }
+            $utilisateur->setPieceIdentitePath(null);
+
         }
-        $utilisateur->setPieceIdentitePath(null);
+
     }
 
     /**
