@@ -26,16 +26,11 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 255, unique: true)]
     private ?string $pseudo = null;
 
-
-
     #[ORM\Column(length: 255)]
     private ?string $mdp = null;
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $etatCompte = null;
-
-    #[ORM\Column(type: 'json')]
-    private array $roles = [];
 
     #[ORM\OneToOne(mappedBy: 'idUtilisateur', cascade: ['persist', 'remove'])]
     private ?Profil $profil = null;
@@ -70,23 +65,8 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(options: ['default' => false])]
     private bool $is_verified = false;
 
-    #[ORM\Column(length: 255, nullable: true)]
-    private ?string $piece_identite_path = null;
-    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
-    private ?\DateTimeImmutable $inscriptionDecisionAt = null;
-    #[ORM\Column(length: 255, nullable: true)]
-    private ?string $inscriptionDecisionBy = null;
-    #[ORM\Column(type: 'text', nullable: true)]
-    private ?string $inscriptionMotif = null;
-
-    /**
-     * @var Collection<int, AppNotification>
-     */
-    #[ORM\OneToMany(targetEntity: AppNotification::class, mappedBy: 'user', orphanRemoval: true)]
-    private Collection $appNotifications;
-
-    #[ORM\Column(nullable: true)]
-    private ?\DateTime $derniereActiviteAt = null;
+#[ORM\Column(length: 255, nullable: true)]
+private ?string $piece_identite_path = null;
 
 
 
@@ -99,7 +79,6 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
         $this->bloque = new ArrayCollection();
         $this->sourceLike = new ArrayCollection();
         $this->targetLike = new ArrayCollection();
-        $this->appNotifications = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -150,9 +129,7 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function getRoles(): array
     {
-        $roles = $this->roles;
-        $roles[] = 'ROLE_USER';
-        return array_values(array_unique($roles));
+        return ['ROLE_USER'];
     }
 
     public function eraseCredentials(): void
@@ -169,11 +146,6 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     {
         $this->mdp = $password;
 
-        return $this;
-    }
-    public function setRoles(array $roles): static
-    {
-        $this->roles = $roles;
         return $this;
     }
 
@@ -366,81 +338,6 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
 
         return $this;
     }
-    public function getInscriptionDecisionAt(): ?\DateTimeImmutable{
-        return $this->inscriptionDecisionAt;
-    }
-    public function setInscriptionDecisionAt(?\DateTimeImmutable $inscriptionDecisionAt): static
-    {
-        $this->inscriptionDecisionAt = $inscriptionDecisionAt;
-        return $this;
-    }
-    public function getInscriptionDecisionBy(): ?string{
-        return $this->inscriptionDecisionBy;
-
-    }
-
-    public function setInscriptionDecisionBy(?string $inscriptionDecisionBy): static{
-        $this->inscriptionDecisionBy = $inscriptionDecisionBy;
-        return $this;
-
-
-    }
-    public function getInscriptionMotif(): ?string{
-        return $this->inscriptionMotif;
-    }
-    public function setInscriptionMotif(?string $inscriptionMotif): static{
-        $this->inscriptionMotif = $inscriptionMotif;
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, AppNotification>
-     */
-    public function getAppNotifications(): Collection
-    {
-        return $this->appNotifications;
-    }
-
-    public function addAppNotification(AppNotification $appNotification): static
-    {
-        if (!$this->appNotifications->contains($appNotification)) {
-            $this->appNotifications->add($appNotification);
-            $appNotification->setUser($this);
-        }
-
-        return $this;
-    }
-
-    public function removeAppNotification(AppNotification $appNotification): static
-    {
-        if ($this->appNotifications->removeElement($appNotification)) {
-            // set the owning side to null (unless already changed)
-            if ($appNotification->getUser() === $this) {
-                $appNotification->setUser(null);
-            }
-        }
-
-        return $this;
-    }
-
-    public function getDerniereActiviteAt(): ?\DateTime
-    {
-        return $this->derniereActiviteAt;
-    }
-
-    public function setDerniereActiviteAt(?\DateTime $derniereActiviteAt): static
-    {
-        $this->derniereActiviteAt = $derniereActiviteAt;
-
-        return $this;
-    }
-
-
-
-
-
-
-
 
 
 }

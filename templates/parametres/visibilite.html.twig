@@ -1,0 +1,104 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Paramètres - Visibilité{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+
+            <h1 class="mb-4">
+                <i class="bi bi-gear"></i> Paramètres - Visibilité
+            </h1>
+
+            {% for message in app.flashes('success') %}
+                <div class="alert alert-success alert-dismissible fade show">
+                    <i class="bi bi-check-circle"></i> {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+
+            {{ form_start(form) }}
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-eye"></i> Qui peut voir mon profil ?</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Tranche d'âge autorisée</label>
+                            <div class="d-flex align-items-center gap-2">
+                                {{ form_widget(form.ageMinVisible, {'attr': {'placeholder': 'Min'}}) }}
+                                <span>à</span>
+                                {{ form_widget(form.ageMaxVisible, {'attr': {'placeholder': 'Max'}}) }}
+                                <span>ans</span>
+                            </div>
+                            <div class="text-danger small mt-1">
+                                {{ form_errors(form.ageMinVisible) }}
+                                {{ form_errors(form.ageMaxVisible) }}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            {{ form_label(form.genreVisible) }}
+                            {{ form_widget(form.genreVisible) }}
+                            {{ form_errors(form.genreVisible) }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="bi bi-search"></i> Quels profils je souhaite voir ?</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Tranche d'âge recherchée</label>
+                            <div class="d-flex align-items-center gap-2">
+                                {{ form_widget(form.ageMinRecherche, {'attr': {'placeholder': 'Min'}}) }}
+                                <span>à</span>
+                                {{ form_widget(form.ageMaxRecherche, {'attr': {'placeholder': 'Max'}}) }}
+                                <span>ans</span>
+                            </div>
+                            <div class="text-danger small mt-1">
+                                {{ form_errors(form.ageMinRecherche) }}
+                                {{ form_errors(form.ageMaxRecherche) }}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            {{ form_label(form.genreRecherche) }}
+                            {{ form_widget(form.genreRecherche) }}
+                            {{ form_errors(form.genreRecherche) }}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            {{ form_label(form.distanceMax) }}
+                            <div class="input-group">
+                                {{ form_widget(form.distanceMax, {'attr': {'placeholder': 'Ex: 50'}}) }}
+                                <span class="input-group-text">km</span>
+                            </div>
+                            {{ form_errors(form.distanceMax) }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex gap-3">
+                <button type="submit" class="btn btn-success">
+                    <i class="bi bi-save"></i> Sauvegarder
+                </button>
+                <a href="{{ path('app_profil') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-x-circle"></i> Annuler
+                </a>
+            </div>
+
+            {{ form_end(form) }}
+
+        </div>
+    </div>
+</div>
+{% endblock %}

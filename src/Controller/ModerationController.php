@@ -91,6 +91,7 @@ class ModerationController extends AbstractController
         $utilisateur->setIsVerified(true);
         $utilisateur->setEtatCompte('ACTIF');
 
+        $this->supprimerCarteIdentite($utilisateur);
         // Enregistrer qui/quand/motif
         $this->enregistrerDecision($utilisateur, null);
 
@@ -142,7 +143,7 @@ class ModerationController extends AbstractController
         // Désactiver le compte (pas supprimer, pour garder l'historique)
         $utilisateur->setEtatCompte('DESACTIVE');
         $utilisateur->setIsVerified(false);
-
+        $this->supprimerCarteIdentite($utilisateur);
         // Enregistrer qui/quand/motif
         $this->enregistrerDecision($utilisateur, $motif);
 
@@ -244,6 +245,14 @@ class ModerationController extends AbstractController
         $utilisateur->setInscriptionDecisionBy($email);
         $utilisateur->setInscriptionMotif($motif);
     }
+    private function supprimerCarteIdentite(Utilisateur $utilisateur): void{
+        $chemin = $utilisateur->getPieceIdentitePath();
+        $fichier = $this->getParameter('kernel.project_dir') . '/public/' . $chemin;
+        if (file_exists($fichier)) {
+            unlink($fichier);
+        }
+        $utilisateur->setPieceIdentitePath(null);
+    }
 
     /**
      * Envoie un email à l'utilisateur
@@ -270,6 +279,7 @@ class ModerationController extends AbstractController
             // Si l'email ne part pas, on continue quand même
             $this->addFlash('info', 'Email non envoyé (configuration MAILER_DSN à vérifier).');
         }
+
 
 
 
