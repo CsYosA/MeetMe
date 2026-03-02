@@ -32,14 +32,18 @@
                         </li>
 
                         {% if app.user %}
-                            {# Liens pour les personnes connectées #}
                             <li class="nav-item">
                                 <a class="nav-link" href="{{ path('app_profil') }}">Mon Profil</a>
                             </li>
 
                             {% if is_granted('ROLE_MODERATOR') %}
                                 <li class="nav-item">
-                                    <a class="nav-link text-warning" href="{{ path('app_moderation_inscriptions') }}">Modération</a>
+                                    <a class="nav-link text-warning" href="{{ path('app_moderation_inscriptions') }}">Modération Inscriptions</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-danger fw-bold" href="{{ path('app_admin_signalements') }}">
+                                    </i> Signalements
+                                    </a>
                                 </li>
                             {% endif %}
 

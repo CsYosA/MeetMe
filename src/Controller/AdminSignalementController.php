@@ -15,7 +15,7 @@ use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Mime\Address;
 
 #[Route('/admin/signalements')]
-//#[IsGranted('ROLE_MODERATOR')]
+#[IsGranted('ROLE_MODERATOR')]
 class AdminSignalementController extends AbstractController
 {
     // Affiche la liste des signalements (Scénario principal)
