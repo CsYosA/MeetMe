@@ -26,16 +26,11 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 255, unique: true)]
     private ?string $pseudo = null;
 
-
-
     #[ORM\Column(length: 255)]
     private ?string $mdp = null;
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $etatCompte = null;
-
-    #[ORM\Column(type: 'json')]
-    private array $roles = [];
 
     #[ORM\OneToOne(mappedBy: 'idUtilisateur', cascade: ['persist', 'remove'])]
     private ?Profil $profil = null;
@@ -74,8 +69,10 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $piece_identite_path = null;
     #[ORM\Column(type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $inscriptionDecisionAt = null;
+
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $inscriptionDecisionBy = null;
+
     #[ORM\Column(type: 'text', nullable: true)]
     private ?string $inscriptionMotif = null;
 
@@ -159,11 +156,6 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     {
         $this->mdp = $password;
 
-        return $this;
-    }
-    public function setRoles(array $roles): static
-    {
-        $this->roles = $roles;
         return $this;
     }
 
@@ -356,39 +348,39 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
 
         return $this;
     }
-    public function getInscriptionDecisionAt(): ?\DateTimeImmutable{
+
+    public function getInscriptionDecisionAt(): ?\DateTimeImmutable
+    {
         return $this->inscriptionDecisionAt;
     }
+
     public function setInscriptionDecisionAt(?\DateTimeImmutable $inscriptionDecisionAt): static
     {
         $this->inscriptionDecisionAt = $inscriptionDecisionAt;
         return $this;
     }
-    public function getInscriptionDecisionBy(): ?string{
-        return $this->inscriptionDecisionBy;
 
+    public function getInscriptionDecisionBy(): ?string
+    {
+        return $this->inscriptionDecisionBy;
     }
 
-    public function setInscriptionDecisionBy(?string $inscriptionDecisionBy): static{
+    public function setInscriptionDecisionBy(?string $inscriptionDecisionBy): static
+    {
         $this->inscriptionDecisionBy = $inscriptionDecisionBy;
         return $this;
-
-
     }
-    public function getInscriptionMotif(): ?string{
+
+    public function getInscriptionMotif(): ?string
+    {
         return $this->inscriptionMotif;
     }
-    public function setInscriptionMotif(?string $inscriptionMotif): static{
+
+    public function setInscriptionMotif(?string $inscriptionMotif): static
+    {
         $this->inscriptionMotif = $inscriptionMotif;
         return $this;
     }
-
-
-
-
-
-
-
 
 
 }

@@ -1,0 +1,48 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes Notifications{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-header bg-primary text-white rounded-top-4">
+                    <h5 class="mb-0"><i class="bi bi-bell"></i> Gérer mes notifications</h5>
+                </div>
+                <div class="card-body p-4">
+                    
+                    <p class="text-muted mb-4">Choisissez comment vous souhaitez être contacté par notre application.</p>
+
+                    {# Début du formulaire #}
+                    {{ form_start(form) }}
+                        
+                        {# Interrupteur pour les E-mails #}
+                        <div class="form-check form-switch fs-5 mb-3">
+                            {{ form_widget(form.emailActive) }}
+                            {{ form_label(form.emailActive) }}
+                        </div>
+                        
+                        {# Interrupteur pour les notifications Push #}
+                        <div class="form-check form-switch fs-5 mb-4">
+                            {{ form_widget(form.pushActive) }}
+                            {{ form_label(form.pushActive) }}
+                        </div>
+
+                        <hr>
+                        
+                        {# Boutons d'action #}
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="{{ path('app_profil') }}" class="btn btn-outline-secondary">Retour au profil</a>
+                            <button type="submit" class="btn btn-success">Enregistrer</button>
+                        </div>
+
+                    {{ form_end(form) }}
+                    {# Fin du formulaire #}
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -11,8 +11,8 @@ class HomeController extends AbstractController
     #[Route('/', name: 'app_home')]
     public function index(): Response
     {
-        if ($this->getUser()) {
-            return $this->redirectToRoute('app_profil'); 
+        if ($this->getUser()) { // Si l'utilisateur est connecté, redirige vers la page de découverte des autres utilisateurs
+            return $this->redirectToRoute('app_discover');
         }
 
         return $this->render('home/index.html.twig');

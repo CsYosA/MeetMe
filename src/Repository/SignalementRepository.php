@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Signalement;
+use App\Entity\Utilisateur;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -14,6 +15,18 @@ class SignalementRepository extends ServiceEntityRepository
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Signalement::class);
+    }
+
+    public function alreadyReportedTarget(Utilisateur $auteur, Utilisateur $cible): bool
+    {
+        return (int) $this->createQueryBuilder('s')
+            ->select('COUNT(s.id)')
+            ->andWhere('s.auteur = :auteur')
+            ->andWhere('s.cible = :cible')
+            ->setParameter('auteur', $auteur)
+            ->setParameter('cible', $cible)
+            ->getQuery()
+            ->getSingleScalarResult() > 0;
     }
 
     //    /**

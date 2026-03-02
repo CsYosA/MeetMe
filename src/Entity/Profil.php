@@ -5,6 +5,7 @@ namespace App\Entity;
 use App\Repository\ProfilRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: ProfilRepository::class)]
@@ -15,10 +16,9 @@ class Profil
     #[ORM\Column(name: 'id_profil')]
     private ?int $idProfil = null;
 
-   
-
-    #[ORM\Column(nullable: true)]
-    private ?int $age = null;
+    // Remplacement de l'âge par la date de naissance
+    #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
+    private ?\DateTimeInterface $dateNaissance = null;
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $genre = null;
@@ -67,19 +67,29 @@ class Profil
         return $this->idProfil;
     }
 
-  
 
-    public function getAge(): ?int
+    public function getDateNaissance(): ?\DateTimeInterface
     {
-        return $this->age;
+        return $this->dateNaissance;
     }
 
-    public function setAge(?int $age): static
+    public function setDateNaissance(?\DateTimeInterface $dateNaissance): static
     {
-        $this->age = $age;
+        $this->dateNaissance = $dateNaissance;
 
         return $this;
     }
+
+    public function getAge(): ?int
+    {
+        if ($this->dateNaissance === null) {
+            return null;
+        }
+        
+        $maintenant = new \DateTime();
+        return $maintenant->diff($this->dateNaissance)->y;
+    }
+
 
     public function getGenre(): ?string
     {

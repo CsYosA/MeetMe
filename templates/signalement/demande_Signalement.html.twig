@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Signaler un profil{% endblock %}
+
+{% block body %}
+    <div class="container py-4">
+        <h1 class="h4 mb-3">Signaler <strong>{{ cible.pseudo }}</strong></h1>
+
+        <div class="card">
+            <div class="card-body">
+                <p class="mb-3">
+                    Vous allez signaler le profil de <strong>{{ cible.pseudo }}</strong>.
+                </p>
+
+                {{ form_start(form) }}
+                    {{ form_row(form.motif) }}
+                    {{ form_row(form.description) }}
+
+                    <div class="d-flex gap-2 mt-3">
+                        <button type="submit" class="btn btn-danger">Envoyer</button>
+                        <a href="{{ path('app_discover') }}" class="btn btn-secondary">Annuler</a>
+                    </div>
+                {{ form_end(form) }}
+            </div>
+        </div>
+    </div>
+{% endblock %}

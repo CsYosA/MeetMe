@@ -5,9 +5,9 @@
 {% block body %}
 <div class="container mt-5">
     <div class="row">
+        {# Colonne Gauche : Avatar #}
         <div class="col-md-4">
-            {# Section Photo #}
-            <div class="card shadow">
+            <div class="card shadow mb-4">
                 <div class="card-body text-center">
                     {% if profil.photos|length > 0 %}
                         <img src="{{ asset('uploads/photos/' ~ profil.photos|first.url) }}" class="img-fluid rounded shadow-sm" alt="Photo de profil">
@@ -25,30 +25,40 @@
                 <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
                     <h5 class="mb-0">Mes Informations</h5>
                     <a href="{{ path('app_profil_edit') }}" class="btn btn-sm btn-light">Modifier</a>
+                    <a href="{{ path('app_profil_notifications') }}" class="btn btn-sm btn-info text-white ms-2">Notifications</a>
                 </div>
                 <div class="card-body">
                     <table class="table">
-                        <tr>
-                            <th>Genre :</th>
-                            <td>{{ profil.genre|default('Non renseigné') }}</td>
-                        </tr>
-                        <tr>
-                            <th>Âge :</th>
-                            <td>{{ profil.age|default('Non renseigné') }} ans</td>
-                        </tr>
-                        <tr>
-                            <th>Ville :</th>
-                            <td>{{ profil.ville|default('Non renseignée') }}</td>
-                        </tr>
-                        <tr>
-                            <th>Ma Bio :</th>
-                            {# On utilise profil.bio maintenant, avec nl2br pour les sauts de ligne #}
-                            <td>{{ profil.bio|default('Aucune bio rédigée pour le moment.')|nl2br }}</td>
-                        </tr>
+                        <tr><th>Genre :</th><td>{{ profil.genre|default('Non renseigné') }}</td></tr>
+                        <tr><th>Âge :</th><td>{{ profil.age ? profil.age ~ ' ans' : 'Non renseigné' }}</td></tr>
+                        <tr><th>Ville :</th><td>{{ profil.ville|default('Non renseignée') }}</td></tr>
+                        <tr><th>Ma Bio :</th><td>{{ profil.bio|default('Aucune bio rédigée.')|nl2br }}</td></tr>
                     </table>
 
-                    <div class="mt-4 text-center">
-                        <a href="{{ path('app_profil_add_photo') }}" class="btn btn-outline-success">
+                    <hr>
+                    <h5 class="mt-4">Ma Galerie Photos</h5>
+                    <div class="row mt-3">
+                        {% for photo in profil.photos %}
+                            <div class="col-6 col-sm-4 mb-3">
+                                <div class="position-relative">
+                                    <img src="{{ asset('uploads/photos/' ~ photo.url) }}" 
+                                         class="img-thumbnail w-100" 
+                                         style="height: 120px; object-fit: cover;">
+                                    
+                                    <a href="/profil/photo/supprimer/{{ photo.id }}" 
+                                       class="btn btn-danger btn-sm position-absolute top-0 end-0 m-1"
+                                       onclick="return confirm('Supprimer cette photo ?')">×</a>
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="col-12">
+                                <p class="text-muted ms-2 italic">Aucune photo dans votre galerie.</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mt-4 text-center border-top pt-3">
+                        <a href="/profil/photo/ajouter" class="btn btn-outline-success">
                             <i class="bi bi-camera"></i> Ajouter une photo
                         </a>
                     </div>

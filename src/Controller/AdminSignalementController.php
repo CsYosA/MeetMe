@@ -14,7 +14,9 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Mime\Address;
 
-#[Route('/admin/signalements')]
+
+
+#[Route('/moderation/signalement')]
 #[IsGranted('ROLE_MODERATOR')]
 class AdminSignalementController extends AbstractController
 {

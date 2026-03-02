@@ -1,0 +1,64 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes Matchs{% endblock %}
+
+{% block body %}
+<div class="container mt-5 mb-5">
+    <h1 class="fw-bold mb-4">Mes Matchs 💥</h1>
+
+    {% if matchs|length > 0 %}
+        <div class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4">
+            
+            {% for match in matchs %}
+                
+                {# Magie Twig : On trouve qui est l'AUTRE personne dans le match #}
+                {% set autreUser = (match.userAId == app.user) ? match.userBId : match.userAId %}
+                
+                {# --- LOGIQUE DE L'AVATAR (Comme sur la découverte) --- #}
+                {% set profile_img = 'https://cdn-icons-png.flaticon.com/512/847/847969.png' %}
+                {% if autreUser.profil %}
+                    {% if autreUser.profil.photos|length > 0 %}
+                        {% set profile_img = autreUser.profil.photos|first.url %}
+                    {% else %}
+                        {% set genre = autreUser.profil.genre|default('')|lower %}
+                        {% if 'homme' in genre or genre == 'm' %}{% set profile_img = 'https://cdn-icons-png.flaticon.com/512/4140/4140048.png' %}{% endif %}
+                        {% if 'femme' in genre or genre == 'f' %}{% set profile_img = 'https://cdn-icons-png.flaticon.com/512/4140/4140047.png' %}{% endif %}
+                    {% endif %}
+                {% endif %}
+                {# ----------------------------------------------------- #}
+
+                <div class="col">
+                    <div class="card h-100 shadow-sm border-0" style="border-radius: 15px; overflow: hidden;">
+                        
+                        {# Photo du match #}
+                        <div style="height: 250px; background-image: url('{{ profile_img }}'); background-size: cover; background-position: center;"></div>
+                        
+                        <div class="card-body text-center">
+                            <h5 class="card-title fw-bold mb-1">{{ autreUser.pseudo }}</h5>
+                            <p class="text-muted small mb-3">
+                                <i class="bi bi-calendar-check"></i> le {{ match.dateMatch|date('d/m/Y') }}
+                            </p>
+                            
+                            {# Bouton qui envoie vers la page d'attente du chat ! #}
+                            <a href="{{ path('app_chat_placeholder', {'id': autreUser.id}) }}" class="btn btn-danger w-100 rounded-pill">
+                                <i class="bi bi-chat-dots-fill"></i> Discuter
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+            
+        </div>
+    {% else %}
+        
+        {# S'il n'y a aucun match #}
+        <div class="text-center mt-5 p-5 bg-white shadow-sm" style="border-radius: 20px;">
+            <div style="font-size: 80px;">😿</div>
+            <h3 class="mt-3">Aucun match pour le moment...</h3>
+            <p class="text-muted">Continue de swiper pour trouver la perle rare !</p>
+            <a href="{{ path('app_discover') }}" class="btn btn-danger mt-3 rounded-pill px-4">Retour au Swipe</a>
+        </div>
+        
+    {% endif %}
+</div>
+{% endblock %}

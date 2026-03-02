@@ -14,6 +14,11 @@ use App\Entity\Photo;
 use App\Form\PhotoType;
 use Symfony\Component\String\Slugger\SluggerInterface;
 
+use App\Entity\PrefNotification;
+use App\Form\PrefNotificationType;
+use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Mime\Email;
+
 #[IsGranted('ROLE_USER')] // Il faut être connecté
 class ProfilController extends AbstractController
 {
@@ -75,57 +80,56 @@ class ProfilController extends AbstractController
             'form' => $form->createView(),
         ]);
     }
-    #[Route('/profil/photo/ajouter', name: 'app_profil_add_photo')]
-public function ajouterPhoto(Request $request, EntityManagerInterface $em, SluggerInterface $slugger): Response
-{
-    /** @var \App\Entity\Utilisateur $user */
-    $user = $this->getUser();
-    $profil = $user->getProfil();
+   
+    #[Route('/profil/notifications', name: 'app_profil_notifications')]
+    public function notifications(Request $request, EntityManagerInterface $em): Response
+    {
+        // 1. On récupère l'utilisateur actuellement connecté
+        /** @var \App\Entity\Utilisateur $user */
+        $user = $this->getUser();
+        
+        // 2. On cherche s'il a déjà des préférences enregistrées dans la base
+        $prefs = $user->getPrefNotification();
 
-    if (!$profil) {
-        $this->addFlash('error', 'Veuillez d’abord créer votre profil.');
-        return $this->redirectToRoute('app_profil_edit');
-    }
-
-    $photo = new Photo();
-    $form = $this->createForm(PhotoType::class, $photo);
-    $form->handleRequest($request);
-
-    if ($form->isSubmitted() && $form->isValid()) {
-        /** @var UploadedFile $imageFile */
-        $imageFile = $form->get('image')->getData();
-
-        if ($imageFile) {
-            // On crée un nom unique : uniqueid + extension (ex: 65abc123.jpg)
-            $newFilename = uniqid().'.'.$imageFile->guessExtension();
-
-            // On déplace le fichier dans le dossier configuré
-            try {
-                $imageFile->move(
-                    $this->getParameter('photos_directory'),
-                    $newFilename
-                );
-            } catch (FileException $e) {
-                $this->addFlash('error', "Erreur lors de l'upload.");
-            }
-
-            // On remplit l'entité Photo
-            $photo->setUrl($newFilename);
-            $photo->setProfil($profil);
-            $photo->setIdProfil($profil); // On remplit les deux relations par sécurité
-            $photo->setIdPhoto(rand(1, 999999)); // Si idPhoto est requis en base
-
-            $em->persist($photo);
-            $em->flush();
-
-            $this->addFlash('success', 'Photo ajoutée !');
-            return $this->redirectToRoute('app_profil_edit');
+        // 3. S'il n'en a pas (c'est la première fois), on crée une nouvelle ligne pour lui
+        if (!$prefs) {
+            $prefs = new PrefNotification();
+            $prefs->setIdUtilisateur($user);
+            // Ton entité demande obligatoirement un "idNotif", on génère un nombre en attendant de s'en servir plus tard
+            $prefs->setIdNotif(rand(1, 999999)); 
         }
-    }
 
-    return $this->render('profil/add_photo.html.twig', [
-        'photoForm' => $form->createView(),
-    ]);
-}
-    
+        // 4. On fabrique le formulaire à partir de la classe PrefNotificationType et de l'objet $prefs (qui contient soit les données existantes, soit les valeurs par défaut)
+        $form = $this->createForm(PrefNotificationType::class, $prefs);
+        $form->handleRequest($request);
+
+        // 5. Si l'utilisateur a cliqué sur "Enregistrer"
+        if ($form->isSubmitted() && $form->isValid()) {
+            $em->persist($prefs);
+            $em->flush(); 
+            $this->addFlash('success', 'Vos préférences de notifications ont été mises à jour.');   
+            return $this->redirectToRoute('app_profil'); 
+        }
+
+        // 6. On affiche la page HTML 
+        return $this->render('profil/notifications.html.twig', [
+            'form' => $form->createView(),
+        ]);
+    }
+    /*
+    #[Route('/test-email', name: 'app_test_email')]
+    public function testEmail(MailerInterface $mailer): Response
+    {
+        $email = (new Email())
+            ->from('ghroumghada@gmail.com') // L'adresse configurée dans le .env
+            ->to('nizarouahbi385@gmail.com')  
+            ->subject('🎉 Test de notification App Rencontre !')
+            ->text('Si tu lis ceci, c\'est que Symfony Mailer fonctionne parfaitement.')
+            ->html('<h1>Bravo !</h1><p>Ton système d\'e-mail fonctionne à merveille !</p>');
+
+        $mailer->send($email);
+
+        return new Response('Email envoyé avec succès !.');
+    }
+        */
 }

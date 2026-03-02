@@ -1,0 +1,203 @@
+<?php
+
+namespace App\Controller;
+
+use App\Entity\Like;
+use App\Entity\Matchs;
+use App\Entity\AppNotification;
+use App\Entity\Utilisateur;
+use App\Repository\LikeRepository;
+use App\Repository\UtilisateurRepository;
+use App\Service\NotificationService;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
+#[IsGranted('ROLE_USER')] // Il faut être connecté pour swiper
+class SwipeController extends AbstractController
+{
+    #[Route('/swipe/{id}/{action}', name: 'app_swipe')]
+    public function swipe(
+        int $id, 
+        string $action, 
+        UtilisateurRepository $userRepo, 
+        LikeRepository $likeRepo, 
+        EntityManagerInterface $em,
+        NotificationService $notifService
+    ): Response {
+        
+        /** @var Utilisateur $userA */
+        $userA = $this->getUser(); // Moi (celui qui swipe)
+        $userB = $userRepo->find($id); // La personne que je regarde
+
+        //On vérifie que la cible existe et qu'on ne se like pas soi-même
+        if (!$userB || $userA === $userB) {
+            return $this->redirectToRoute('app_home'); 
+        }
+
+        // On bloque si j'ai déjà swipé cette personne
+        $existingLike = $likeRepo->findOneBy([
+            'sourceUserId' => $userA,
+            'targetUserId' => $userB
+        ]);
+
+        if ($existingLike) {
+            $this->addFlash('warning', 'Tu as déjà réagi à ce profil !');
+            return $this->redirectToRoute('app_home');
+        }
+
+        $isLike = ($action === 'like'); // Si l'URL dit "like" -> true. Sinon "dislike" -> false.
+
+        $like = new Like();
+        $like->setIdLike(rand(1, 999999)); 
+        $like->setSourceUserId($userA);
+        $like->setTargetUserId($userB);
+        $like->setDateLike(new \DateTime());
+        $like->setIsLike($isLike); 
+
+        $em->persist($like); // On prépare la sauvegarde
+
+       
+        
+        // Si c'est un SWIPE DROIT
+        if ($isLike) {
+            // L'autre m'a-t-il déjà dit Oui ?
+            $mutualLike = $likeRepo->findOneBy([
+                'sourceUserId' => $userB,
+                'targetUserId' => $userA,
+                'isLike' => true
+            ]);
+
+            if ($mutualLike) {
+                //C'EST UN MATCH !
+                
+                $match = new Matchs();
+                $match->setIdMatch(rand(1, 999999));
+                $match->setUserAId($userA);
+                $match->setUserBId($userB);
+                $match->setDateMatch(new \DateTime());
+                $match->setActif(true);
+                $em->persist($match);
+
+                // Notifs "Cloche" pour les deux utilisateurs
+                $this->creerNotification($userA, '💥 Tu as matché avec ' . $userB->getPseudo() . ' !', '/chat/attente/' . $userB->getId(), $em);
+                $this->creerNotification($userB, '💥 Tu as matché avec ' . $userA->getPseudo() . ' !', '/chat/attente/' . $userA->getId(), $em);
+                
+                // Envoi Email SEULEMENT si User B est hors ligne (inactif > 5 mins)
+                // (User A vient de cliquer, donc il est forcément en ligne, pas besoin de mail pour lui)
+                if ($this->estHorsLigne($userB)) {
+                    $notifService->envoyerEmailSiAutorise($userB, 'Nouveau Match ! 🎉', '<p>Félicitations, tu as matché avec ' . $userA->getPseudo() . ' ! Connecte-toi vite.</p>');
+                }
+
+                $this->addFlash('success', ' C\'est un Match avec ' . $userB->getPseudo() . ' !');
+
+            } else {
+                // C'EST UN SIMPLE LIKE (Pas encore de match)
+                
+                // Notif "Cloche" pour la cible avec le lien vers mon profil !
+                $this->creerNotification($userB, 'Quelqu\'un a flashé sur toi !', '/profil/' . $userA->getId(), $em);
+
+                // Envoi Email SEULEMENT si User B est hors ligne
+                if ($this->estHorsLigne($userB)) {
+                    $notifService->envoyerEmailSiAutorise($userB, 'Quelqu\'un a flashé sur toi ! 👀', '<p>Un utilisateur vient de liker ton profil. Connecte-toi vite pour le découvrir !</p>');
+                }
+
+                $this->addFlash('success', 'Ton Like a bien été envoyé !');
+            }
+        } 
+        // Si c'est un SWIPE GAUCHE 
+        else {
+            // On a déjà enregistré $isLike = false au début.
+        }
+
+        
+        $em->flush(); 
+
+        return $this->redirectToRoute('app_discover'); 
+    }
+
+    // ==========================================
+    // 🛠️ FONCTIONS OUTILS (Pour garder le code propre)
+    // ==========================================
+
+    /**
+     * Crée une notification dans la base de données
+     */
+    private function creerNotification(Utilisateur $user, string $message, string $lien, EntityManagerInterface $em): void
+    {
+        $notification = new AppNotification();
+        $notification->setUser($user);
+        $notification->setMessage($message);
+        $notification->setLien($lien);
+        $notification->setEstLu(false);
+        $notification->setDateCreation(new \DateTime());
+        
+        $em->persist($notification);
+    }
+
+    /**
+     * Vérifie si l'utilisateur est inactif depuis plus de 5 minutes
+     */
+    private function estHorsLigne(Utilisateur $user): bool
+    {
+        $derniereActivite = $user->getDerniereActiviteAt();
+        
+        if ($derniereActivite === null) {
+            return true; // S'il n'a jamais eu d'activité enregistrée, il est hors ligne
+        }
+
+        // Si la date actuelle MOINS 5 minutes est plus récente que sa dernière activité, il est hors ligne
+        $limite = new \DateTime('-5 minutes');
+        return $derniereActivite < $limite;
+    }
+
+   
+    #[Route('/decouverte', name: 'app_discover')]
+    public function discover(UtilisateurRepository $userRepo, LikeRepository $likeRepo): Response
+    {
+        $me = $this->getUser(); 
+        
+        // 1. On récupère tous les IDs des gens que tu as deja swipés (Like ou Dislike)
+        $mesInteractions = $likeRepo->findBy(['sourceUserId' => $me]);
+        $idsDejaSwipes = [];
+        foreach ($mesInteractions as $interaction) {
+            $idsDejaSwipes[] = $interaction->getTargetUserId()->getId();
+        }
+
+        // 2. On cherche un profil valide
+        $tousLesUsers = $userRepo->findAll();
+        $targetUser = null;
+
+        foreach ($tousLesUsers as $u) {
+            // Si l'utilisateur n'est pas moi ET que son ID n'est pas dans la liste des gens déjà swipés
+            if ($u !== $me && !in_array($u->getId(), $idsDejaSwipes)) {
+                $targetUser = $u;
+                break; // On a trouvé un nouveau profil, on s'arrête !
+            }
+        }
+
+        return $this->render('swipe/discover.html.twig', [
+            'targetUser' => $targetUser
+        ]);
+    }
+
+    #[Route('/chat/attente/{id}', name: 'app_chat_placeholder')]
+    public function chatPlaceholder(Utilisateur $user): Response
+    {
+        // C'est la page d'attente (attandant anais puis je dois le corriger !!!!)
+        return $this->render('swipe/chat_placeholder.html.twig', [
+            'user' => $user
+        ]);
+    }
+
+    #[Route('/profil/{id}', name: 'app_profil_public')]
+    public function profilPublic(Utilisateur $user): Response
+    {
+        // On renvoie vers la VRAIE page de profil avec les données de l'utilisateur
+        return $this->render('swipe/profil_public.html.twig', [
+            'targetUser' => $user
+        ]);
+    }
+}

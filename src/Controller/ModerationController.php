@@ -18,6 +18,12 @@ use Symfony\Component\Mime\Address;
 #[IsGranted('ROLE_MODERATOR')]
 class ModerationController extends AbstractController
 {
+    #[Route('', name: 'app_moderation_home')]
+    public function index(): Response
+    {
+        return $this->render('moderation/index.html.twig');
+    }
+
     /**
      * Liste des inscriptions en attente de validation
      */
@@ -85,10 +91,10 @@ class ModerationController extends AbstractController
         $utilisateur->setIsVerified(true);
         $utilisateur->setEtatCompte('ACTIF');
 
+        $this->supprimerCarteIdentite($utilisateur);
         // Enregistrer qui/quand/motif
         $this->enregistrerDecision($utilisateur, null);
 
-        $entityManager->flush();
 
         // Envoyer l'email de validation
         $this->envoyerEmail(
@@ -98,6 +104,7 @@ class ModerationController extends AbstractController
             'emails/inscription_decision.html.twig',
             ['action' => 'valider', 'motif' => null]
         );
+        $entityManager->flush();
 
         $this->addFlash('success', sprintf(
             'L\'inscription de %s a été validée. L\'utilisateur peut maintenant se connecter.',
@@ -131,18 +138,9 @@ class ModerationController extends AbstractController
         }
 
         $pseudo = $utilisateur->getPseudo();
-        $email = $utilisateur->getEmail();
 
-        // Désactiver le compte (pas supprimer, pour garder l'historique)
-        $utilisateur->setEtatCompte('DESACTIVE');
-        $utilisateur->setIsVerified(false);
+        $this->supprimerCarteIdentite($utilisateur);
 
-        // Enregistrer qui/quand/motif
-        $this->enregistrerDecision($utilisateur, $motif);
-
-        $entityManager->flush();
-
-        // Envoyer l'email de refus
         $this->envoyerEmail(
             $mailer,
             $utilisateur,
@@ -150,6 +148,9 @@ class ModerationController extends AbstractController
             'emails/inscription_decision.html.twig',
             ['action' => 'refuser', 'motif' => $motif]
         );
+        $entityManager->remove($utilisateur);
+        $entityManager->flush();
+
 
         $this->addFlash('success', sprintf(
             'L\'inscription de %s a été refusée. Motif : "%s"',
@@ -238,6 +239,19 @@ class ModerationController extends AbstractController
         $utilisateur->setInscriptionDecisionBy($email);
         $utilisateur->setInscriptionMotif($motif);
     }
+    private function supprimerCarteIdentite(Utilisateur $utilisateur): void{
+        $chemin = $utilisateur->getPieceIdentitePath();
+        if ($chemin) {
+            $fichier = $this->getParameter('kernel.project_dir') . '/public/' . $chemin;
+            if (file_exists($fichier)) {
+                unlink($fichier);
+
+            }
+            $utilisateur->setPieceIdentitePath(null);
+
+        }
+
+    }
 
     /**
      * Envoie un email à l'utilisateur
@@ -264,6 +278,7 @@ class ModerationController extends AbstractController
             // Si l'email ne part pas, on continue quand même
             $this->addFlash('info', 'Email non envoyé (configuration MAILER_DSN à vérifier).');
         }
+
 
 
 

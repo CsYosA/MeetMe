@@ -31,6 +31,9 @@ class Like
     #[ORM\JoinColumn(nullable: false)]
     private ?Utilisateur $targetUserId = null;
 
+    #[ORM\Column]
+    private ?bool $isLike = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -82,6 +85,18 @@ class Like
     public function setTargetUserId(?Utilisateur $targetUserId): static
     {
         $this->targetUserId = $targetUserId;
+
+        return $this;
+    }
+
+    public function isLike(): ?bool
+    {
+        return $this->isLike;
+    }
+
+    public function setIsLike(bool $isLike): static
+    {
+        $this->isLike = $isLike;
 
         return $this;
     }

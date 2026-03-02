@@ -1,0 +1,96 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Découverte{% endblock %}
+
+{% block body %}
+<div class="container d-flex flex-column align-items-center mt-4">
+    
+    {# Gestion des messages de succès/erreur #}
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success w-100 text-center" style="max-width: 400px;">{{ message }}</div>
+    {% endfor %}
+    {% for message in app.flashes('warning') %}
+        <div class="alert alert-warning w-100 text-center" style="max-width: 400px;">{{ message }}</div>
+    {% endfor %}
+
+    {% if targetUser %}
+        
+        {# --- LOGIQUE DE L'AVATAR ET DES INFOS --- #}
+        {% set profile_img = 'https://cdn-icons-png.flaticon.com/512/847/847969.png' %} {# Neutre par défaut #}
+        {% set age = '' %}
+        
+        {% if targetUser.profil %}
+            {% set age = targetUser.profil.age %}
+            
+            {# Choix de la photo ou de l'avatar #}
+            {% if targetUser.profil.photos|length > 0 %}
+                {% set profile_img = targetUser.profil.photos|first.url %}
+            {% else %}
+                {% set genre = targetUser.profil.genre|default('')|lower %}
+                {% if 'homme' in genre or genre == 'm' %}
+                    {% set profile_img = 'https://cdn-icons-png.flaticon.com/512/4140/4140048.png' %}
+                {% elseif 'femme' in genre or genre == 'f' %}
+                    {% set profile_img = 'https://cdn-icons-png.flaticon.com/512/4140/4140047.png' %}
+                {% endif %}
+            {% endif %}
+        {% endif %}
+        {# ---------------------------------------- #}
+
+        <h3 class="mb-3 text-center">Fais de nouvelles rencontres !</h3>
+        
+        {# LA CARTE DE SWIPE #}
+        <div class="card shadow-lg position-relative" style="width: 100%; max-width: 400px; height: 500px; border-radius: 20px; overflow: hidden; border: none; background-color: #f8f9fa;">
+            
+            {# Image de fond #}
+            <div style="width: 100%; height: 100%; background-image: url('{{ profile_img }}'); background-size: cover; background-position: center;"></div>
+            
+            {# Dégradé noir en bas pour lire le texte #}
+            <div class="position-absolute bottom-0 w-100 p-4" style="background: linear-gradient(to top, rgba(0,0,0,0.8), transparent); color: white;">
+                
+                <div class="d-flex justify-content-between align-items-end mb-2">
+                    <div>
+                        <h2 class="fw-bold mb-0 text-white">
+                            {{ targetUser.pseudo }} {% if age %}<span class="fs-4 fw-normal">, {{ age }}</span>{% endif %}
+                        </h2>
+                        {% if targetUser.profil and targetUser.profil.ville %}
+                            <p class="mb-0"><i class="bi bi-geo-alt-fill"></i> {{ targetUser.profil.ville }}</p>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        {# Bouton pour voir le profil détaillé (/profil/{id}) #}
+                        <a href="{{ path('app_profil_public', {'id': targetUser.id}) }}" class="btn btn-sm btn-light rounded-circle shadow" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;" title="Voir le profil">
+                            <i class="bi bi-info-lg fs-5"></i>
+                        </a>
+
+                        {# Bouton pour ouvrir le formulaire de signalement #}
+                        <a href="{{ path('app_signalement_new', {'id': targetUser.id}) }}" class="btn btn-sm btn-danger rounded-circle shadow" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;" title="Signaler ce profil">
+                            <i class="bi bi-flag-fill fs-6"></i>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        {# LES BOUTONS D'ACTION  #}
+        <div class="d-flex justify-content-center gap-4 mt-4">
+            <a href="{{ path('app_swipe', {'id': targetUser.id, 'action': 'dislike'}) }}" class="btn bg-white shadow" style="font-size: 35px; border-radius: 50%; width: 80px; height: 80px; display: flex; align-items: center; justify-content: center; color: #fd5068; border: 2px solid #eee;">
+                ❌
+            </a>
+            
+            <a href="{{ path('app_swipe', {'id': targetUser.id, 'action': 'like'}) }}" class="btn bg-white shadow" style="font-size: 35px; border-radius: 50%; width: 80px; height: 80px; display: flex; align-items: center; justify-content: center; color: #1ce589; border: 2px solid #eee;">
+                ❤️
+            </a>
+        </div>
+        
+    {% else %}
+        <div class="text-center mt-5">
+            <div style="font-size: 80px;"> radar </div>
+            <h2 class="mt-3">Il n'y a plus personne autour de toi !</h2>
+            <p class="text-muted">Reviens plus tard pour de nouveaux profils.</p>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

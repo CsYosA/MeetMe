@@ -16,6 +16,30 @@ class UtilisateurRepository extends ServiceEntityRepository
         parent::__construct($registry, Utilisateur::class);
     }
 
+    /**
+     * @return Utilisateur[]
+     */
+    public function findVerifiedUsers(?int $excludeUserId = null): array
+    {
+        $qb = $this->createQueryBuilder('u')
+            ->andWhere('u.is_verified = :verified')
+            ->setParameter('verified', true)
+            ->orderBy('u.pseudo', 'ASC');
+
+        if (null !== $excludeUserId) {
+            $qb->andWhere('u.id != :excludeUserId')
+                ->setParameter('excludeUserId', $excludeUserId);
+        }
+
+        $users = $qb->getQuery()->getResult();
+
+        return array_values(array_filter($users, static function (Utilisateur $user): bool {
+            $roles = $user->getRoles();
+
+            return !in_array('ROLE_ADMIN', $roles, true) && !in_array('ROLE_MODERATOR', $roles, true);
+        }));
+    }
+
     //    /**
     //     * @return Utilisateur[] Returns an array of Utilisateur objects
     //     */

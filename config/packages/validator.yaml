@@ -9,13 +9,3 @@ when@test:
     framework:
         validation:
             not_compromised_password: false
-
-when@dev:
-    framework:
-        validation:
-            not_compromised_password: false
-
-when@prod:
-    framework:
-        validation:
-            not_compromised_password: false
