@@ -13,51 +13,45 @@
             body { font-family: 'Poppins', sans-serif; background-color: #f4f7f6; }
             .main-card { border: none; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
             .navbar { margin-bottom: 2rem; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+            .navbar .navbar-nav .nav-link { display: inline-flex; align-items: center; }
         </style>
 
         {% block stylesheets %}{% endblock %}
     </head>
     <body>
         {# --- BARRE DE NAVIGATION --- #}
-        <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark py-2">
             <div class="container">
                 <a class="navbar-brand" href="{{ path('app_home') }}">❤️ App Rencontre</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Basculer la navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="navbarNav">
-                    <ul class="navbar-nav ms-auto">
+                    <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
                         <li class="nav-item">
                             <a class="nav-link" href="{{ app.user ? path('app_discover') : path('app_home') }}">Accueil</a>
                         </li>
 
                         {% if app.user %}
-<<<<<<< HEAD
-=======
-                        
                             {# On compte combien de notifications ne sont pas encore lues #}
                             {% set unread_notifs = app.user.appNotifications|filter(n => not n.estLu) %}
-                            
-                            <li class="nav-item dropdown me-2">
-                                <a class="nav-link" href="#" id="notifDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" style="position: relative;">
-                                    <i class="bi bi-bell-fill" style="font-size: 1.3rem;"></i>
-                                    
-                                    {# S'il y a des non-lues, on affiche la pastille rouge #}
+
+                            <li class="nav-item dropdown">
+                                <a class="nav-link position-relative" href="#" id="notifDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-bell-fill" style="font-size: 1.2rem;"></i>
                                     {% if unread_notifs|length > 0 %}
-                                        <span class="position-absolute top-10 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem;">
+                                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem;">
                                             {{ unread_notifs|length }}
                                         </span>
                                     {% endif %}
                                 </a>
-                                
+
                                 <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="notifDropdown" style="width: 320px; max-height: 400px; overflow-y: auto;">
                                     <li class="dropdown-header fw-bold">Mes Notifications</li>
-                                    
-                                    {# On trie pour avoir les plus récentes en haut #}
+
                                     {% set all_notifs = app.user.appNotifications|sort((a, b) => b.dateCreation <=> a.dateCreation) %}
-                                    
+
                                     {% if all_notifs|length > 0 %}
-                                        {# On affiche seulement les 5 plus récentes pour ne pas surcharger #}
                                         {% for notif in all_notifs|slice(0, 5) %}
                                             <li>
                                                 <a class="dropdown-item {% if not notif.estLu %}bg-light fw-bold{% endif %}" href="{{ path('app_notification_read', {'id': notif.id}) }}" style="white-space: normal; font-size: 0.9rem; border-bottom: 1px solid #eee;">
@@ -73,8 +67,6 @@
                                 </ul>
                             </li>
 
-                            {# Liens pour les personnes connectées #}
->>>>>>> cadaab3e7ac69e2d3b93dda3d1d97ad5174fe8e6
                             <li class="nav-item">
                                 <a class="nav-link fw-bold text-info" href="/recherche">
                                     <i class="bi bi-search"></i> Rechercher
@@ -96,21 +88,12 @@
 
                             {% if is_granted('ROLE_MODERATOR') %}
                                 <li class="nav-item">
-<<<<<<< HEAD
-                                    <a class="nav-link text-warning" href="{{ path('app_moderation_inscriptions') }}">Modération Inscriptions</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link text-danger fw-bold" href="{{ path('app_admin_signalements') }}">
-                                    </i> Signalements
-                                    </a>
-=======
                                     <a class="nav-link text-warning" href="{{ path('app_moderation_home') }}">Modération</a>
->>>>>>> cadaab3e7ac69e2d3b93dda3d1d97ad5174fe8e6
                                 </li>
                             {% endif %}
 
                             <li class="nav-item">
-                                <a class="nav-link btn btn-outline-danger btn-sm ms-lg-2" href="{{ path('app_logout') }}">Déconnexion</a>
+                                <a class="btn btn-outline-danger btn-sm ms-lg-2 mt-2 mt-lg-0" href="{{ path('app_logout') }}">Déconnexion</a>
                             </li>
                         {% else %}
                             {# Liens pour les visiteurs #}
