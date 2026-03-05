@@ -30,7 +30,7 @@ class Message
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $statut = null;
 
-    #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
+    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
     private ?\DateTime $dateEnvoi = null;
 
     #[ORM\ManyToOne(inversedBy: 'messages')]

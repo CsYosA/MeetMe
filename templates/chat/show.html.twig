@@ -1,0 +1,95 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Discussion avec {{ autrePersonne.email ?? 'Utilisateur' }}{% endblock %}
+
+{% block stylesheets %}
+<style>
+    .chat-box { height: 400px; overflow-y: auto; background-color: #f8f9fa; border-radius: 10px; padding: 15px; }
+    .message-bulle { max-width: 75%; padding: 10px 15px; border-radius: 20px; margin-bottom: 10px; display: inline-block;}
+    .message-envoye { background-color: #0d6efd; color: white; border-bottom-right-radius: 0; }
+    .message-recu { background-color: #e9ecef; color: black; border-bottom-left-radius: 0; }
+    .chat-container-envoye { text-align: right; }
+    .chat-container-recu { text-align: left; }
+    .heure-msg { font-size: 0.75rem; color: #6c757d; margin-top: 2px; }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                
+                {# EN-TÊTE DU TCHAT #}
+                <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+                    <h5 class="mb-0">
+                        <i class="bi bi-person-circle text-primary"></i> {{ autrePersonne.email ?? 'Utilisateur' }}
+                    </h5>
+                    <div>
+                        <button class="btn btn-sm btn-outline-danger"><i class="bi bi-slash-circle"></i> Bloquer</button>
+                        <button class="btn btn-sm btn-outline-warning"><i class="bi bi-flag"></i> Signaler</button>
+                    </div>
+                </div>
+
+                {# ZONE DE LECTURE DES MESSAGES #}
+                <div class="card-body chat-box" id="zone-messages">
+                    {% for message in conversation.messages %}
+                        {% if message.auteurId == app.user.id %}
+                            {# Message que J'AI envoyé #}
+                            <div class="chat-container-envoye">
+                                <div class="message-bulle message-envoye">
+                                    {{ message.contenu }}
+                                </div>
+                                <div class="heure-msg">
+                                    {{ message.dateEnvoi|date('H:i') }}
+                                    {% if message.statut == 'lu' %}
+                                        <span class="text-primary fw-bold ms-1">· Lu</span>
+                                    {% else %}
+                                        <span class="text-muted ms-1">· Distribué</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% else %}
+                            {# Message que J'AI REÇU #}
+                            <div class="chat-container-recu">
+                                <div class="message-bulle message-recu">
+                                    {{ message.contenu }}
+                                </div>
+                                <div class="heure-msg">{{ message.dateEnvoi|date('H:i') }}</div>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center text-muted mt-5">
+                            C'est le début de votre conversation ! Lancez-vous ! 👋
+                        </div>
+                    {% endfor %}
+                </div>
+
+                {# ZONE D'ENVOI DU MESSAGE #}
+                <div class="card-footer bg-light">
+                    {% if peutDiscuter %}
+                        <form method="post" class="d-flex gap-2">
+                            <input type="text" name="message" class="form-control rounded-pill" placeholder="Écrivez votre message..." required autocomplete="off">
+                            <button type="submit" class="btn btn-primary rounded-pill px-4">
+                                Envoyez <i class="bi bi-send-fill ms-1"></i>
+                            </button>
+                        </form>
+                    {% else %}
+                        <div class="alert alert-secondary text-center mb-0" role="alert">
+                            <i class="bi bi-lock-fill"></i> Vous ne pouvez plus discuter avec cette personne.
+                        </div>
+                    {% endif %}
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    window.onload = function() {
+        var chatBox = document.getElementById("zone-messages");
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+</script>
+{% endblock %}
