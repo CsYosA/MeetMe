@@ -23,8 +23,10 @@
             {% set age = targetUser.profil.age %}
             
             {# Choix de la photo ou de l'avatar #}
-            {% if targetUser.profil.photos|length > 0 %}
-                {% set profile_img = targetUser.profil.photos|first.url %}
+            {% if targetUser.profil.photoDeProfil %}
+                {% set profile_img = asset('uploads/profil/' ~ targetUser.profil.photoDeProfil) %}        
+            {% elseif targetUser.profil.photos|length > 0 %}
+                {% set profile_img = asset('uploads/galerie/' ~ targetUser.profil.photos|first.url) %}   
             {% else %}
                 {% set genre = targetUser.profil.genre|default('')|lower %}
                 {% if 'homme' in genre or genre == 'm' %}

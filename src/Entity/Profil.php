@@ -32,6 +32,9 @@ class Profil
     #[ORM\Column(length: 500, nullable: true)]
     private ?string $bio = null;
 
+    #[ORM\Column(length: 255, nullable: true)]
+private ?string $photoDeProfil = null;
+
     #[ORM\OneToOne(inversedBy: 'profil', cascade: ['persist', 'remove'])]
     #[ORM\JoinColumn(nullable: false)]
     private ?Utilisateur $idUtilisateur = null;
@@ -204,4 +207,15 @@ class Profil
 
         return $this;
     }
+    public function getPhotoDeProfil(): ?string
+{
+    return $this->photoDeProfil;
+}
+
+public function setPhotoDeProfil(?string $photoDeProfil): static
+{
+    $this->photoDeProfil = $photoDeProfil;
+
+    return $this;
+}
 }
