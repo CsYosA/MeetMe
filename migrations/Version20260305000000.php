@@ -27,7 +27,7 @@ final class Version20260305000000 extends AbstractMigration
 
 
     public function down(Schema $schema): void
-    
+
     {
         $this->addSql('DROP TABLE IF EXISTS pref_visibilite');
 
