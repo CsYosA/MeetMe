@@ -198,4 +198,24 @@ class SwipeController extends AbstractController
             'targetUser' => $user
         ]);
     }
+
+    /**
+     * Affiche une photo uniquement grâce à son ID
+     */
+    #[Route('/photo/profil/{id}', name: 'app_photo_by_id')]
+    public function afficherPhotoParId(int $id, EntityManagerInterface $em): Response
+    {
+        // On cherche la ligne de la photo dans la base de données grâce à l'ID
+        $photo = $em->getRepository(Photo::class)->find($id);
+
+        //Si l'ID n'existe pas en BDD, on renvoie une image par défaut
+        if (!$photo || !$photo->getUrl()) {
+            return $this->redirect('https://ui-avatars.com/api/?name=Inconnu&size=400');
+        }
+
+        // Si la photo existe, on redirige le navigateur vers le vrai fichier physique
+        $cheminImage = '/uploads/photos/' . $photo->getUrl();
+        
+        return $this->redirect($cheminImage);
+    }
 }
