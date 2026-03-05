@@ -11,9 +11,24 @@
                 <div class="col-md-3">{{ form_row(form.ageMax) }}</div>
                 <div class="col-md-6">{{ form_row(form.genres) }}</div>
             </div>
-            <div class="row">
+
+            <div class="row mt-3">
+                <div class="col-md-12">
+                    <label class="form-label font-weight-bold">Distance maximum</label>
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            {{ form_widget(form.distanceMax, {'attr': {'class': 'form-range', 'id': 'distanceRange'}}) }}
+                        </div>
+                        <span class="badge bg-primary ms-3" id="distanceValue" style="min-width: 60px;">50 km</span>
+                    </div>
+                    <small class="text-muted" id="locStatus"></small>
+                </div>
+            </div>
+
+            <div class="row mt-3">
                 <div class="col-md-12">{{ form_row(form.centresInteret) }}</div>
             </div>
+
             <button type="submit" class="btn btn-primary mt-3 w-100">
                 <i class="bi bi-search"></i> Rechercher
             </button>
@@ -22,31 +37,31 @@
 
     <div class="row mt-4">
         {% if aucunResultat %}
-            <div class="alert alert-info">{{ aucunResultat }}</div>
+            <div class="alert alert-warning shadow-sm">
+                <i class="bi bi-exclamation-triangle"></i> {{ aucunResultat }}
+                <br>
+                <small>Conseil : Essayez d'élargir la distance ou la tranche d'âge.</small>
+            </div>
         {% endif %}
 
         {% for profil in profils %}
             <div class="col-md-4 mb-4">
                 <div class="card h-100 shadow">
-                    {# Gestion de la photo de profil #}
                     {% if profil.photoDeProfil %}
                         <img src="{{ asset('uploads/profil/' ~ profil.photoDeProfil) }}" 
                              class="card-img-top" 
                              alt="Photo de {{ profil.idUtilisateur.pseudo }}"
                              style="height: 250px; object-fit: cover;">
                     {% else %}
-                        {# Image par défaut si pas de photo #}
                         <img src="https://ui-avatars.com/api/?name={{ profil.idUtilisateur.pseudo|url_encode }}&size=250&background=random" 
                              class="card-img-top" 
                              style="height: 250px; object-fit: cover;">
                     {% endif %}
 
                     <div class="card-body">
-                        {# On accède au pseudo via l'entité Utilisateur liée #}
                         <h5 class="card-title">{{ profil.idUtilisateur.pseudo }}, {{ profil.age }} ans</h5>
                         <p class="card-text"><i class="bi bi-geo-alt"></i> {{ profil.ville }}</p>
                         
-                        {# Le lien vers le profil public utilise l'ID de l'utilisateur #}
                         <a href="{{ path('app_profil_public', {id: profil.idUtilisateur.id}) }}" class="btn btn-outline-primary btn-sm w-100">
                             Voir profil
                         </a>
@@ -56,4 +71,35 @@
         {% endfor %}
     </div>
 </div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const distanceSlider = document.getElementById('distanceRange');
+    const distanceDisplay = document.getElementById('distanceValue');
+    const statusText = document.getElementById('locStatus');
+
+    if (distanceSlider) {
+        distanceDisplay.textContent = distanceSlider.value + " km";
+        
+        distanceSlider.addEventListener('input', function() {
+            distanceDisplay.textContent = this.value + " km";
+        });
+    }
+
+    if ("geolocation" in navigator) {
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                statusText.innerHTML = "✅ Géolocalisation active";
+                statusText.className = "text-success small";
+            },
+            (error) => {
+                statusText.innerHTML = "❌ Localisation indisponible.";
+                statusText.className = "text-danger small";
+            }
+        );
+    }
+});
+</script>
 {% endblock %}
