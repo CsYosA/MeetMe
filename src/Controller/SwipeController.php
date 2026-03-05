@@ -118,9 +118,7 @@ class SwipeController extends AbstractController
         return $this->redirectToRoute('app_discover'); 
     }
 
-    // ==========================================
-    // 🛠️ FONCTIONS OUTILS (Pour garder le code propre)
-    // ==========================================
+    
 
     /**
      * Crée une notification dans la base de données
@@ -159,14 +157,14 @@ class SwipeController extends AbstractController
     {
         $me = $this->getUser(); 
         
-        // 1. On récupère tous les IDs des gens que tu as deja swipés (Like ou Dislike)
+        // On récupère tous les IDs des gens que tu as deja swipés (Like ou Dislike)
         $mesInteractions = $likeRepo->findBy(['sourceUserId' => $me]);
         $idsDejaSwipes = [];
         foreach ($mesInteractions as $interaction) {
             $idsDejaSwipes[] = $interaction->getTargetUserId()->getId();
         }
 
-        // 2. On cherche un profil valide
+    //On cherche un profil valide
         $tousLesUsers = $userRepo->findAll();
         $targetUser = null;
 

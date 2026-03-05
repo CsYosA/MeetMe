@@ -84,26 +84,26 @@ class ProfilController extends AbstractController
     #[Route('/profil/notifications', name: 'app_profil_notifications')]
     public function notifications(Request $request, EntityManagerInterface $em): Response
     {
-        // 1. On récupère l'utilisateur actuellement connecté
+        //On récupère l'utilisateur actuellement connecté
         /** @var \App\Entity\Utilisateur $user */
         $user = $this->getUser();
         
-        // 2. On cherche s'il a déjà des préférences enregistrées dans la base
+        //On cherche s'il a déjà des préférences enregistrées dans la base
         $prefs = $user->getPrefNotification();
 
-        // 3. S'il n'en a pas (c'est la première fois), on crée une nouvelle ligne pour lui
+        // S'il n'en a pas (c'est la première fois), on crée une nouvelle ligne pour lui
         if (!$prefs) {
             $prefs = new PrefNotification();
             $prefs->setIdUtilisateur($user);
-            // Ton entité demande obligatoirement un "idNotif", on génère un nombre en attendant de s'en servir plus tard
+            //  Entité demande obligatoirement un "idNotif", on génère un nombre aléatoire pour éviter les conflits 
             $prefs->setIdNotif(rand(1, 999999)); 
         }
 
-        // 4. On fabrique le formulaire à partir de la classe PrefNotificationType et de l'objet $prefs (qui contient soit les données existantes, soit les valeurs par défaut)
-        $form = $this->createForm(PrefNotificationType::class, $prefs);
+        //LE FORMULAIRE : On génère le formulaire HTML basé sur la classe PrefNotificationType.
+        // On lui passe l'objet $prefs : s'il avait déjà des cases cochées en base, elles seront pré-remplies à l'écran !        $form = $this->createForm(PrefNotificationType::class, $prefs);
         $form->handleRequest($request);
 
-        // 5. Si l'utilisateur a cliqué sur "Enregistrer"
+        // Si l'utilisateur a cliqué sur "Enregistrer"
         if ($form->isSubmitted() && $form->isValid()) {
             $em->persist($prefs);
             $em->flush(); 
@@ -111,7 +111,7 @@ class ProfilController extends AbstractController
             return $this->redirectToRoute('app_profil'); 
         }
 
-        // 6. On affiche la page HTML 
+        // On affiche la page HTML 
         return $this->render('profil/notifications.html.twig', [
             'form' => $form->createView(),
         ]);
