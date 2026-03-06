@@ -20,7 +20,17 @@ class SearchProfilType extends AbstractType
                 'multiple' => true,
                 'required' => false
             ])
-            ->add('distanceMax', IntegerType::class, ['required' => false, 'label' => 'Distance max (km)'])
+            ->add('distanceMax', \Symfony\Component\Form\Extension\Core\Type\RangeType::class, [
+                'required' => false,
+                'label' => 'Distance max (km)',
+                'attr' => [
+                    'min' => 0,
+                    'max' => 100,
+                    'step' => 5,
+                    'value' => 50, 
+                    'class' => 'form-range' 
+    ]
+])
             ->add('centresInteret', ChoiceType::class, [
                 'choices' => [
                     'Sport' => 'sport',
