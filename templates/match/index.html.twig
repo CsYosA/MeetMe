@@ -39,10 +39,10 @@
                                 <i class="bi bi-calendar-check"></i> le {{ match.dateMatch|date('d/m/Y') }}
                             </p>
                             
-                            {# Bouton qui envoie vers la page d'attente du chat ! #}
-                            <a href="{{ path('app_chat_placeholder', {'id': autreUser.id}) }}" class="btn btn-danger w-100 rounded-pill">
-                                <i class="bi bi-chat-dots-fill"></i> Discuter
-                            </a>
+                            {# Bouton qui déclenche la création du tchat via la passerelle #}
+                                <a href="{{ path('app_chat_start', {'id': match.id}) }}" class="btn btn-danger w-100 rounded-pill">
+                                 <i class="bi bi-chat-dots-fill"></i> Discuter
+                                </a>
                         </div>
                     </div>
                 </div>
