@@ -124,7 +124,8 @@ public function editer(Request $request, EntityManagerInterface $em, SluggerInte
         }
 
         //LE FORMULAIRE : On génère le formulaire HTML basé sur la classe PrefNotificationType.
-        // On lui passe l'objet $prefs : s'il avait déjà des cases cochées en base, elles seront pré-remplies à l'écran !        $form = $this->createForm(PrefNotificationType::class, $prefs);
+        // On lui passe l'objet $prefs : s'il avait déjà des cases cochées en base, elles seront pré-remplies à l'écran !       
+         $form = $this->createForm(PrefNotificationType::class, $prefs);
         $form->handleRequest($request);
 
         // Si l'utilisateur a cliqué sur "Enregistrer"

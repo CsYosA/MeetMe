@@ -15,6 +15,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
+
 #[IsGranted('ROLE_USER')] // Il faut être connecté pour swiper
 class SwipeController extends AbstractController
 {
@@ -79,12 +80,16 @@ class SwipeController extends AbstractController
                 $match->setUserBId($userB);
                 $match->setDateMatch(new \DateTime());
                 $match->setActif(true);
-                $em->persist($match);
-
-                // Notifs "Cloche" pour les deux utilisateurs
-                $this->creerNotification($userA, '💥 Tu as matché avec ' . $userB->getPseudo() . ' !', '/chat/attente/' . $userB->getId(), $em);
-                $this->creerNotification($userB, '💥 Tu as matché avec ' . $userA->getPseudo() . ' !', '/chat/attente/' . $userA->getId(), $em);
                 
+                $em->persist($match);
+                $em->flush(); 
+
+                $urlTchat = '/chat/start/' . $match->getId();
+
+                // Notifs "Cloche" pour les deux utilisateurs avec le VRAI lien
+                $this->creerNotification($userA, '💥 Tu as matché avec ' . $userB->getPseudo() . ' !', $urlTchat, $em);
+                $this->creerNotification($userB, '💥 Tu as matché avec ' . $userA->getPseudo() . ' !', $urlTchat, $em);
+
                 // Envoi Email SEULEMENT si User B est hors ligne (inactif > 5 mins)
                 // (User A vient de cliquer, donc il est forcément en ligne, pas besoin de mail pour lui)
                 if ($this->estHorsLigne($userB)) {
@@ -181,14 +186,6 @@ class SwipeController extends AbstractController
         ]);
     }
 
-    #[Route('/chat/attente/{id}', name: 'app_chat_placeholder')]
-    public function chatPlaceholder(Utilisateur $user): Response
-    {
-        // C'est la page d'attente (attandant anais puis je dois le corriger !!!!)
-        return $this->render('swipe/chat_placeholder.html.twig', [
-            'user' => $user
-        ]);
-    }
 
     #[Route('/profil/{id}', name: 'app_profil_public')]
     public function profilPublic(Utilisateur $user): Response
@@ -197,5 +194,25 @@ class SwipeController extends AbstractController
         return $this->render('swipe/profil_public.html.twig', [
             'targetUser' => $user
         ]);
+    }
+
+    /**
+     * Affiche une photo uniquement grâce à son ID
+     */
+    #[Route('/photo/profil/{id}', name: 'app_photo_by_id')]
+    public function afficherPhotoParId(int $id, EntityManagerInterface $em): Response
+    {
+        // On cherche la ligne de la photo dans la base de données grâce à l'ID
+        $photo = $em->getRepository(Photo::class)->find($id);
+
+        //Si l'ID n'existe pas en BDD, on renvoie une image par défaut
+        if (!$photo || !$photo->getUrl()) {
+            return $this->redirect('https://ui-avatars.com/api/?name=Inconnu&size=400');
+        }
+
+        // Si la photo existe, on redirige le navigateur vers le vrai fichier physique
+        $cheminImage = '/uploads/photos/' . $photo->getUrl();
+        
+        return $this->redirect($cheminImage);
     }
 }
