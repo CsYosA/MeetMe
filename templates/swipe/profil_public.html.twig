@@ -16,15 +16,16 @@
                 
                 {# --- LOGIQUE DE L'AVATAR --- #}
                 {% set profile_img = 'https://cdn-icons-png.flaticon.com/512/847/847969.png' %}
-                {% if targetUser.profil %}
-                    {% if targetUser.profil.photos|length > 0 %}
-                        {% set profile_img = targetUser.profil.photos|first.url %}
+                {% if targetUser.profil.photoDeProfil %}
+                    {% set profile_img = asset('uploads/profil/' ~ targetUser.profil.photoDeProfil) %}
+                {% elseif targetUser.profil.photos|length > 0 %}
+                        {% set profile_img = asset('uploads/galerie/' ~ targetUser.profil.photos|first.url) %}
                     {% else %}
                         {% set genre = targetUser.profil.genre|default('')|lower %}
                         {% if 'homme' in genre or genre == 'm' %}{% set profile_img = 'https://cdn-icons-png.flaticon.com/512/4140/4140048.png' %}{% endif %}
                         {% if 'femme' in genre or genre == 'f' %}{% set profile_img = 'https://cdn-icons-png.flaticon.com/512/4140/4140047.png' %}{% endif %}
                     {% endif %}
-                {% endif %}
+    
                 
                 {# En-tête avec Photo #}
                 <div style="width: 100%; height: 400px; background-image: url('{{ profile_img }}'); background-size: cover; background-position: center;"></div>
@@ -68,6 +69,21 @@
                     {% else %}
                         <p class="text-muted mt-3">Cet utilisateur n'a pas encore rempli son profil.</p>
                     {% endif %}
+
+            {% if targetUser.profil and targetUser.profil.photos|length > 0 %}
+                <h5 class="fw-bold border-top pt-3 mt-3">Galerie photos</h5>
+                <div class="row g-2">
+                {% for photo in targetUser.profil.photos %}
+                    <div class="col-4">
+                        {# Assure-toi que le dossier est bien 'galerie' #}
+                        <img src="{{ asset('uploads/galerie/' ~ photo.url) }}" 
+                            class="img-fluid rounded shadow-sm" 
+                            style="height: 100px; width: 100%; object-fit: cover;"
+                            alt="Photo galerie">
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
                 </div>
 
                 {# Pied de page avec les boutons fixés #}

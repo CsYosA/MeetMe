@@ -15,6 +15,9 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\Regex;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Validator\Constraints\LessThanOrEqual;
+use Symfony\Component\Form\Extension\Core\Type\FileType;
+use Symfony\Component\Validator\Constraints\Image;
+use Symfony\Component\Validator\Constraints\All;
 
 class ProfilType extends AbstractType
 {
@@ -88,7 +91,39 @@ class ProfilType extends AbstractType
                 'label' => 'Vos centres d\'intérêt',
                 'attr' => ['class' => 'd-flex flex-wrap gap-3']
             ])
-        ;
+
+            ->add('photoDeProfilFile', FileType::class, [
+                'label' => 'Ma photo de profil principale',
+                'mapped' => false, 
+                'required' => false,
+                'attr' => ['class' => 'form-control'],
+                'constraints' => [
+                    new Image([
+                        'maxSize' => '5M',
+                        'mimeTypes' => ['image/jpeg', 'image/png'],
+                        'mimeTypesMessage' => 'Veuillez uploader une image JPG ou PNG valide.',
+                    ])
+                ],
+    ])
+
+            ->add('galerieFiles', FileType::class, [
+                'label' => 'Ajouter des photos à ma galerie',
+                'mapped' => false, 
+                'required' => false,
+                'multiple' => true, 
+                'attr' => ['class' => 'form-control'],
+                'constraints' => [
+                    new All([ 
+                        'constraints' => [
+                            new Image([
+                                'maxSize' => '5M',
+                                'mimeTypes' => ['image/jpeg', 'image/png'],
+                            ])
+                        ],
+                    ]),
+                ],
+            ]);
+            
     }
 
     public function configureOptions(OptionsResolver $resolver): void

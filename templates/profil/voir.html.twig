@@ -9,8 +9,8 @@
         <div class="col-md-4">
             <div class="card shadow mb-4">
                 <div class="card-body text-center">
-                    {% if profil.photos|length > 0 %}
-                        <img src="{{ asset('uploads/photos/' ~ profil.photos|first.url) }}" class="img-fluid rounded shadow-sm" alt="Photo de profil">
+                    {% if profil.photoDeProfil%}
+                        <img src="{{ asset('uploads/profil/' ~ profil.photoDeProfil) }}" class="img-fluid rounded shadow-sm" alt="Photo de profil">
                     {% else %}
                         <img src="https://ui-avatars.com/api/?name={{ user.pseudo }}&size=200" class="img-fluid rounded" alt="Avatar">
                     {% endif %}
@@ -41,7 +41,7 @@
                         {% for photo in profil.photos %}
                             <div class="col-6 col-sm-4 mb-3">
                                 <div class="position-relative">
-                                    <img src="{{ asset('uploads/photos/' ~ photo.url) }}" 
+                                    <img src="{{ asset('uploads/galerie/' ~ photo.url) }}" 
                                          class="img-thumbnail w-100" 
                                          style="height: 120px; object-fit: cover;">
                                     
@@ -57,11 +57,7 @@
                         {% endfor %}
                     </div>
 
-                    <div class="mt-4 text-center border-top pt-3">
-                        <a href="/profil/photo/ajouter" class="btn btn-outline-success">
-                            <i class="bi bi-camera"></i> Ajouter une photo
-                        </a>
-                    </div>
+
                 </div>
             </div>
         </div>

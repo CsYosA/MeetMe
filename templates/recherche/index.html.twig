@@ -28,14 +28,31 @@
         {% for profil in profils %}
             <div class="col-md-4 mb-4">
                 <div class="card h-100 shadow">
-                    <img src="{{ asset('uploads/photos/' ~ profil.photoPrincipale) }}" class="card-img-top" alt="Photo">
+                    {# Gestion de la photo de profil #}
+                    {% if profil.photoDeProfil %}
+                        <img src="{{ asset('uploads/profil/' ~ profil.photoDeProfil) }}" 
+                             class="card-img-top" 
+                             alt="Photo de {{ profil.idUtilisateur.pseudo }}"
+                             style="height: 250px; object-fit: cover;">
+                    {% else %}
+                        {# Image par défaut si pas de photo #}
+                        <img src="https://ui-avatars.com/api/?name={{ profil.idUtilisateur.pseudo|url_encode }}&size=250&background=random" 
+                             class="card-img-top" 
+                             style="height: 250px; object-fit: cover;">
+                    {% endif %}
+
                     <div class="card-body">
-                        <h5 class="card-title">{{ profil.pseudo }}, {{ profil.age }} ans</h5>
+                        {# On accède au pseudo via l'entité Utilisateur liée #}
+                        <h5 class="card-title">{{ profil.idUtilisateur.pseudo }}, {{ profil.age }} ans</h5>
                         <p class="card-text"><i class="bi bi-geo-alt"></i> {{ profil.ville }}</p>
-                        <a href="{{ path('app_profil_show', {id: profil.id}) }}" class="btn btn-outline-primary btn-sm w-100">Voir profil</a>
+                        
+                        {# Le lien vers le profil public utilise l'ID de l'utilisateur #}
+                        <a href="{{ path('app_profil_public', {id: profil.idUtilisateur.id}) }}" class="btn btn-outline-primary btn-sm w-100">
+                            Voir profil
+                        </a>
                     </div>
                 </div>
-            </div>
+            </div> 
         {% endfor %}
     </div>
 </div>

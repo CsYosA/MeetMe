@@ -5,19 +5,61 @@
 {% block body %}
 <div class="container mt-5">
     <div class="row justify-content-center">
-        <div class="col-md-8">
+        <div class="col-md-10">
             <div class="card shadow-sm">
                 <div class="card-header bg-primary text-white">
-                    <h2 class="h5 mb-0">Modifier mes informations</h2>
+                    <h2 class="h5 mb-0">Modifier mon profil et mes photos</h2>
                 </div>
                 
                 <div class="card-body">
-                    {# Affichage du message de succès #}
                     {% for message in app.flashes('success') %}
                         <div class="alert alert-success">{{ message }}</div>
                     {% endfor %}
 
-                    {{ form_start(form) }}
+                    {{ form_start(form, {'attr': {'enctype': 'multipart/form-data'}}) }}
+
+                        <div class="row mb-4">
+                            <div class="col-md-4 border-end">
+                                <h4 class="h6 fw-bold mb-3">Photo de profil</h4>
+                                <div class="text-center mb-3">
+                                    {% if profil.photoDeProfil %}
+                                        <img src="{{ asset('uploads/profil/' ~ profil.photoDeProfil) }}" 
+                                             class="img-thumbnail rounded-circle" 
+                                             style="width: 150px; height: 150px; object-fit: cover;">
+                                    {% else %}
+                                        <div class="bg-light rounded-circle d-inline-block p-5 text-muted">
+                                            <i class="fas fa-user fa-3x"></i>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                {{ form_row(form.photoDeProfilFile) }}
+                            </div>
+
+                            <div class="col-md-8">
+                                <h4 class="h6 fw-bold mb-3">Ma Galerie Photos</h4>
+                                <div class="row g-2 mb-3">
+                                    {% for photo in profil.photos %}
+                                        <div class="col-4 col-sm-3 position-relative">
+                                            <img src="{{ asset('uploads/galerie/' ~ photo.url) }}" 
+                                                 class="img-fluid rounded border" 
+                                                 style="height: 100px; width: 100%; object-fit: cover;">
+                                            
+                                            <a href="{{ path('app_photo_delete', {'id': photo.id}) }}" 
+                                               class="btn btn-danger btn-sm position-absolute top-0 end-0 m-1"
+                                               onclick="return confirm('Supprimer cette photo ?')">
+                                               ×
+                                            </a>
+                                        </div>
+                                    {% else %}
+                                        <p class="text-muted small italic ms-2">Votre galerie est vide.</p>
+                                    {% endfor %}
+                                </div>
+                                {{ form_row(form.galerieFiles) }}
+                                <small class="text-muted">Vous pouvez sélectionner plusieurs images.</small>
+                            </div>
+                        </div>
+
+                        <hr>
 
                         <div class="row mb-3">
                             <div class="col-md-6">
@@ -28,26 +70,24 @@
                             </div>
                         </div>
 
-                        <div class="mb-3">
-                            {{ form_row(form.ville) }}
-                        </div>
-
-                        <div class="mb-3">
-                            {{ form_row(form.quartier) }}
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                {{ form_row(form.ville) }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form_row(form.quartier) }}
+                            </div>
                         </div>
 
                         <div class="mb-3">
                             {{ form_row(form.bio) }}
                         </div>
 
-                        <hr>
-                        
                         <div class="mb-3">
                             <label class="form-label fw-bold">Vos centres d'intérêt</label>
-                            {# Petite boucle pour personnaliser l'affichage des checkboxes #}
                             <div class="d-flex flex-wrap gap-2">
                                 {% for child in form.centreInterets %}
-                                    <div class="form-check form-check-inline">
+                                    <div class="form-check form-check-inline border rounded p-2 px-3">
                                         {{ form_widget(child, {'attr': {'class': 'form-check-input'}}) }}
                                         {{ form_label(child, null, {'label_attr': {'class': 'form-check-label'}}) }}
                                     </div>
@@ -56,7 +96,7 @@
                         </div>
 
                         <div class="d-grid mt-4">
-                            <button type="submit" class="btn btn-success btn-lg">Enregistrer</button>
+                            <button type="submit" class="btn btn-primary btn-lg">Mettre à jour mon profil</button>
                         </div>
 
                     {{ form_end(form) }}
@@ -68,7 +108,7 @@
 {% endblock %}
 
 {% block javascripts %}
-    {# Si ton layout parent a des scripts, on les garde #}
+       {# Si ton layout parent a des scripts, on les garde #}
     {% if block('javascripts', 'base.html.twig') is defined %}
         {{ parent() }}
     {% endif %}
@@ -102,4 +142,5 @@
             }
         });
     </script>
+
 {% endblock %}
