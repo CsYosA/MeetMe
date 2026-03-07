@@ -71,12 +71,14 @@
                         </div>
 
                         <div class="row mb-3">
-                            <div class="col-md-6">
-                                {{ form_row(form.ville) }}
-                            </div>
-                            <div class="col-md-6">
-                                {{ form_row(form.quartier) }}
-                            </div>
+                         <div class="col-md-6">
+                              {{ form_row(form.ville) }}
+                             {#  On place le datalist DANS le HTML, juste sous le champ ! #}
+                            <datalist id="villes-list"></datalist>
+                          </div>
+                         <div class="col-md-6">
+                           {{ form_row(form.quartier) }}
+                         </div>
                         </div>
 
                         <div class="mb-3">
@@ -108,39 +110,67 @@
 {% endblock %}
 
 {% block javascripts %}
-       {# Si ton layout parent a des scripts, on les garde #}
+    {# Si ton layout parent a des scripts, on les garde #}
     {% if block('javascripts', 'base.html.twig') is defined %}
         {{ parent() }}
     {% endif %}
-    
-    {# Cette balise stocke les résultats de l'API #}
-    <datalist id="villes-list"></datalist>
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            const villeInput = document.getElementById('ville-input');
+            const villeInput = document.getElementById('profil_ville');
             const dataList = document.getElementById('villes-list');
+            const form = villeInput.closest('form'); //On récupère le formulaire
 
-            if(villeInput) {
+            if (villeInput && dataList && form) {
+                
+                //La recherche de ville 
                 villeInput.addEventListener('input', function() {
-                    const saisie = this.value;
+                    const saisie = this.value.trim();
                     
-                    // On cherche à partir de 2 lettres pour ne pas saturer l'API
                     if (saisie.length >= 2) {
-                        fetch(`https://geo.api.gouv.fr/communes?nom=${saisie}&fields=nom&boost=population&limit=5`)
+                        const url = `https://geo.api.gouv.fr/communes?nom=${encodeURIComponent(saisie)}&fields=nom&boost=population&limit=5`;
+                        
+                        fetch(url)
                             .then(response => response.json())
                             .then(data => {
-                                dataList.innerHTML = ''; // On vide les anciennes suggestions
+                                dataList.innerHTML = ''; 
                                 data.forEach(ville => {
                                     const option = document.createElement('option');
                                     option.value = ville.nom;
                                     dataList.appendChild(option);
                                 });
-                            });
+                            })
+                            .catch(error => console.error("Erreur avec l'API Ville :", error));
+                    } else {
+                        dataList.innerHTML = ''; // On vide si l'utilisateur efface tout
+                    }
+                });
+
+                // Le blocage du formulaire si la ville est inventée 
+                form.addEventListener('submit', function(event) {
+                    const saisie = villeInput.value.trim();
+                    
+                    // Si le champ n'est pas vide
+                    if (saisie !== '') {
+                        let villeEstValide = false;
+                        
+                        // On vérifie si ce qui est écrit correspond EXACTEMENT à une option du menu déroulant
+                        for (let i = 0; i < dataList.options.length; i++) {
+                            if (dataList.options[i].value.toLowerCase() === saisie.toLowerCase()) {
+                                villeEstValide = true;
+                                break;
+                            }
+                        }
+
+                        // Si on n'a pas trouvé de correspondance
+                        if (!villeEstValide) {
+                            event.preventDefault(); // On stoppe l'envoi vers Symfony !
+                            alert("Veuillez sélectionner une ville valide dans la liste proposée !");
+                            villeInput.focus(); // On remet le curseur dans la case
+                        }
                     }
                 });
             }
         });
     </script>
-
 {% endblock %}
