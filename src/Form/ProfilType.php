@@ -18,7 +18,6 @@ use Symfony\Component\Validator\Constraints\LessThanOrEqual;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Validator\Constraints\Image;
 use Symfony\Component\Validator\Constraints\All;
-
 class ProfilType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
@@ -56,16 +55,15 @@ class ProfilType extends AbstractType
             ])
             // La ville de résidence
            ->add('ville', TextType::class, [
-                'required' => false,
+                'required' => true,
                 'attr' => [
                     'class' => 'form-control',
-                    'id' => 'ville-input', // Requis pour le Javascript
+                    'id' =>'profil_ville', // Requis pour le Javascript
                     'list' => 'villes-list', // Relie à la liste de suggestions
                     'autocomplete' => 'off',
                     'placeholder' => 'Commencez à taper...'
                 ]
             ])
-            // Pensez à corriger la faute de frappe dans l'entité si possible (quartier).
            ->add('quartier', TextType::class, [
                 'required' => false,
                 'attr' => ['class' => 'form-control'],

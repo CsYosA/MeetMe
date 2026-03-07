@@ -14,25 +14,31 @@
                 {# Magie Twig : On trouve qui est l'AUTRE personne dans le match #}
                 {% set autreUser = (match.userAId == app.user) ? match.userBId : match.userAId %}
                 
-                {# --- LOGIQUE DE L'AVATAR (Comme sur la découverte) --- #}
+                {# LOGIQUE DE L'AVATAR  #}
                 {% set profile_img = 'https://cdn-icons-png.flaticon.com/512/847/847969.png' %}
+                
                 {% if autreUser.profil %}
-                    {% if autreUser.profil.photos|length > 0 %}
-                        {% set profile_img = autreUser.profil.photos|first.url %}
+                    {# On cherche d'abord la photo de profil principale, sinon la galerie #}
+                    {% if autreUser.profil.photoDeProfil %}
+                        {% set profile_img = asset('uploads/profil/' ~ autreUser.profil.photoDeProfil) %}        
+                    {% elseif autreUser.profil.photos|length > 0 %}
+                        {% set profile_img = asset('uploads/galerie/' ~ autreUser.profil.photos|first.url) %}
                     {% else %}
                         {% set genre = autreUser.profil.genre|default('')|lower %}
                         {% if 'homme' in genre or genre == 'm' %}{% set profile_img = 'https://cdn-icons-png.flaticon.com/512/4140/4140048.png' %}{% endif %}
                         {% if 'femme' in genre or genre == 'f' %}{% set profile_img = 'https://cdn-icons-png.flaticon.com/512/4140/4140047.png' %}{% endif %}
                     {% endif %}
                 {% endif %}
-                {# ----------------------------------------------------- #}
+ 
 
                 <div class="col">
                     <div class="card h-100 shadow-sm border-0" style="border-radius: 15px; overflow: hidden;">
                         
                         {# Photo du match #}
-                        <div style="height: 250px; background-image: url('{{ profile_img }}'); background-size: cover; background-position: center;"></div>
-                        
+                        <a href="{{ path('app_profil_public', {'id': autreUser.id}) }}" class="text-decoration-none">
+                            <div style="height: 250px; background-image: url('{{ profile_img }}'); background-size: cover; background-position: center; transition: transform 0.3s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'"></div>
+                        </a>       
+
                         <div class="card-body text-center">
                             <h5 class="card-title fw-bold mb-1">{{ autreUser.pseudo }}</h5>
                             <p class="text-muted small mb-3">

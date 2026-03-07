@@ -42,8 +42,26 @@
                 {% endif %}
                 
                 {# En-tête avec Photo #}
-                <div style="width: 100%; height: 400px; background-image: url('{{ profile_img }}'); background-size: cover; background-position: center;"></div>
-                
+                {# En-tête avec Photo (Cliquable !) #}
+                <div class="img-zoomable" 
+                     style="width: 100%; height: 400px; background-image: url('{{ profile_img }}'); background-size: cover; background-position: center;"
+                     data-bs-toggle="modal" 
+                     data-bs-target="#mainPhotoModal">
+                </div>
+
+                {# Modal pour la Grande Photo Principale #}
+                <div class="modal fade" id="mainPhotoModal" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered modal-lg">
+                        <div class="modal-content bg-transparent border-0">
+                            <div class="modal-body p-0 text-center position-relative">
+                                {# On affiche l'image en grand #}
+                                <img src="{{ profile_img }}" class="img-fluid rounded shadow" alt="Photo de profil principale">
+                                {# Bouton pour fermer (la petite croix en haut à droite) #}
+                                <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>                
                 <div class="card-body p-4">
                     <h2 class="fw-bold mb-1">
                         {{ targetUser.pseudo }} 
