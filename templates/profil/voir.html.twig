@@ -33,6 +33,20 @@
                         <tr><th>Âge :</th><td>{{ profil.age ? profil.age ~ ' ans' : 'Non renseigné' }}</td></tr>
                         <tr><th>Ville :</th><td>{{ profil.ville|default('Non renseignée') }}</td></tr>
                         <tr><th>Ma Bio :</th><td>{{ profil.bio|default('Aucune bio rédigée.')|nl2br }}</td></tr>
+                        <tr>
+                            <th>Centres d'intérêt :</th>
+                            <td>
+                                {% if profil.centreInterets|length > 0 %}
+                                    <div class="d-flex flex-wrap gap-2">
+                                        {% for centre in profil.centreInterets %}
+                                            <span class="badge bg-primary rounded-pill px-3 py-2">{{ centre.libelle }}</span>
+                                        {% endfor %}
+                                    </div>
+                                {% else %}
+                                    <span class="text-muted">Aucun centre d'intérêt renseigné.</span>
+                                {% endif %}
+                            </td>
+                        </tr>
                     </table>
 
                     <hr>
