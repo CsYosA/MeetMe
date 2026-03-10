@@ -41,12 +41,9 @@
                     {% endif %}
                 {% endif %}
                 
-                {# En-tête avec Photo #}
-                {# En-tête avec Photo (Cliquable !) #}
-                <div class="img-zoomable" 
-                     style="width: 100%; height: 400px; background-image: url('{{ profile_img }}'); background-size: cover; background-position: center;"
-                     data-bs-toggle="modal" 
-                     data-bs-target="#mainPhotoModal">
+                {# En-tête avec Photo (Cliquable) #}
+                <div class="img-zoomable"style="width: 100%; height: 400px; overflow: hidden; background: #111;"data-bs-toggle="modal"data-bs-target="#mainPhotoModal">
+                    <img src="{{ profile_img }}"alt="Photo de profil principale"style="width: 100%; height: 100%; object-fit: cover; object-position: center; display: block;">
                 </div>
 
                 {# Modal pour la Grande Photo Principale #}
@@ -70,11 +67,20 @@
                         {% endif %}
                     </h2>
 
-                    <div class="mb-3">
-                        <a href="{{ path('app_signalement_new', {'id': targetUser.id}) }}" class="btn btn-outline-danger btn-sm rounded-pill">
-                            <i class="bi bi-flag-fill me-1"></i> Signaler ce profil
-                        </a>
-                    </div>
+                    {% if app.user and app.user.id != targetUser.id %}
+                        <div class="mb-3 d-flex flex-wrap gap-2">
+                            <a href="{{ path('app_signalement_new', {'id': targetUser.id}) }}" class="btn btn-outline-danger btn-sm rounded-pill">
+                                <i class="bi bi-flag-fill me-1"></i> Signaler ce profil
+                            </a>
+
+                            <form method="post" action="{{ path('app_blocage_create', {'id': targetUser.id}) }}" onsubmit="return confirm('Confirmer le blocage de cet utilisateur ?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('block_user_' ~ targetUser.id) }}">
+                                <button type="submit" class="btn btn-dark btn-sm rounded-pill">
+                                    <i class="bi bi-slash-circle me-1"></i> Bloquer
+                                </button>
+                            </form>
+                        </div>
+                    {% endif %}
 
                     {% if targetUser.profil %}
                         {% if targetUser.profil.ville %}
