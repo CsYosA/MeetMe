@@ -7,6 +7,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: BlocageRepository::class)]
+#[ORM\Table(name: 'blocage', uniqueConstraints: [new ORM\UniqueConstraint(name: 'UNIQ_BLOCAGE_BLOCKER_BLOCKED', columns: ['bloqueur_id_id', 'bloque_id_id'])])]
 class Blocage
 {
     #[ORM\Id]

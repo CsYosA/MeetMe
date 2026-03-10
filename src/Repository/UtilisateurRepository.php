@@ -19,7 +19,7 @@ class UtilisateurRepository extends ServiceEntityRepository
     /**
      * @return Utilisateur[]
      */
-    public function findVerifiedUsers(?int $excludeUserId = null): array
+    public function findVerifiedUsers(?int $excludeUserId = null, array $excludedUserIds = []): array
     {
         $qb = $this->createQueryBuilder('u')
             ->andWhere('u.is_verified = :verified')
@@ -29,6 +29,11 @@ class UtilisateurRepository extends ServiceEntityRepository
         if (null !== $excludeUserId) {
             $qb->andWhere('u.id != :excludeUserId')
                 ->setParameter('excludeUserId', $excludeUserId);
+        }
+
+        if ($excludedUserIds !== []) {
+            $qb->andWhere('u.id NOT IN (:excludedUserIds)')
+                ->setParameter('excludedUserIds', array_values(array_unique(array_map('intval', $excludedUserIds))));
         }
 
         $users = $qb->getQuery()->getResult();
