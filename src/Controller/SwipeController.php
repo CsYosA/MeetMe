@@ -100,7 +100,7 @@ class SwipeController extends AbstractController
                 $em->persist($match);
                 $em->flush(); 
 
-                $urlTchat = '/chat/start/' . $match->getId();
+                $urlTchat = $this->generateUrl('app_chat_start', ['id' => $match->getId()]);
 
                 // Notifs "Cloche" pour les deux utilisateurs avec le VRAI lien
                 $this->creerNotification($userA, '💥 Tu as matché avec ' . $userB->getPseudo() . ' !', $urlTchat, $em);
@@ -118,7 +118,7 @@ class SwipeController extends AbstractController
                 // C'EST UN SIMPLE LIKE (Pas encore de match)
                 
                 // Notif "Cloche" pour la cible avec le lien vers mon profil !
-                $this->creerNotification($userB, 'Quelqu\'un a flashé sur toi !', '/profil/' . $userA->getId(), $em);
+                $this->creerNotification( $userB,'Quelqu\'un a flashé sur toi !',$this->generateUrl('app_profil_public', ['id' => $userA->getId()]),$em);
 
                 // Envoi Email SEULEMENT si User B est hors ligne
                 if ($this->estHorsLigne($userB)) {

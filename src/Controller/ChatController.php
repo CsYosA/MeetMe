@@ -83,7 +83,7 @@ class ChatController extends AbstractController
                 $em->flush();
 
                 //Notification "Cloche" interne pour le destinataire
-                $lienTchat = '/chat/' . $conversation->getId();
+                $lienTchat = $this->generateUrl('app_chat_show', ['id' => $conversation->getId()]);
                 $this->creerNotification($autrePersonne, '💬 Nouveau message de ' . $user->getPseudo(), $lienTchat, $em);
 
                 //Notification E-mail si l'autre personne n'est pas connectée

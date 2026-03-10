@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\AppNotification;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -13,7 +14,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 class NotificationController extends AbstractController
 {
     #[Route('/notification/{id}/lire', name: 'app_notification_read')]
-    public function read(AppNotification $notification, EntityManagerInterface $em): Response
+    public function read(AppNotification $notification, EntityManagerInterface $em, Request $request): Response
     {
         // 1. On vérifie que la notification t'appartient bien 
         if ($notification->getUser() === $this->getUser()) {
@@ -26,6 +27,14 @@ class NotificationController extends AbstractController
         }
 
         // 4. On te redirige ENFIN vers le vrai lien (le profil ou le chat)
-        return $this->redirect($notification->getLien());
+        $lien = $notification->getLien();
+        $baseUrl = rtrim($request->getBaseUrl(), '/');
+
+        if ('' !== $baseUrl&& str_starts_with($lien, '/') && !str_starts_with($lien, $baseUrl . '/')
+        ) {
+            $lien = $baseUrl . $lien;
+        }
+
+        return $this->redirect($lien);
     }
 }
