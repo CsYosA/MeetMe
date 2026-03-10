@@ -30,8 +30,13 @@ class NotificationController extends AbstractController
         $lien = $notification->getLien();
         $baseUrl = rtrim($request->getBaseUrl(), '/');
 
-        if ('' !== $baseUrl&& str_starts_with($lien, '/') && !str_starts_with($lien, $baseUrl . '/')
-        ) {
+        if (str_starts_with($lien, '/chat/start/')) {
+            $lien = '/messagerie/start/' . substr($lien, strlen('/chat/start/'));
+        } elseif (str_starts_with($lien, '/chat/')) {
+            $lien = '/messagerie/' . substr($lien, strlen('/chat/'));
+        }
+
+        if ('' !== $baseUrl && str_starts_with($lien, '/')&& !str_starts_with($lien, $baseUrl . '/')) {
             $lien = $baseUrl . $lien;
         }
 

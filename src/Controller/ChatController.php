@@ -15,7 +15,7 @@ use App\Entity\AppNotification;
 use App\Entity\Utilisateur;
 use App\Service\NotificationService;
 
-#[Route('/chat')]
+#[Route('/messagerie')]
 #[IsGranted('IS_AUTHENTICATED_FULLY')]
 class ChatController extends AbstractController
 {
@@ -83,7 +83,7 @@ class ChatController extends AbstractController
                 $em->flush();
 
                 //Notification "Cloche" interne pour le destinataire
-                $lienTchat = $this->generateUrl('app_chat_show', ['id' => $conversation->getId()]);
+                $lienTchat = $this->generateUrl('app_chat_show', parameters: ['id' => $conversation->getId()]);
                 $this->creerNotification($autrePersonne, '💬 Nouveau message de ' . $user->getPseudo(), $lienTchat, $em);
 
                 //Notification E-mail si l'autre personne n'est pas connectée
