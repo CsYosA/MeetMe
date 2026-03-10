@@ -40,4 +40,14 @@ class BlocageRepository extends ServiceEntityRepository
     //            ->getOneOrNullResult()
     //        ;
     //    }
+
+    public function findBlockedIdsByUser($user): array
+    {
+        return [];
+    }
+
+    public function isBlockedEitherWay($currentUser, $user): bool
+    {
+        return false;
+    }
 }
