@@ -54,6 +54,12 @@ private ?string $photoDeProfil = null;
     #[ORM\InverseJoinColumn(name: 'centre_interet_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
     private Collection $centreInterets;
 
+    #[ORM\Column(nullable: true)]
+    private ?float $latitude = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?float $longitude = null;
+
     public function __construct()
     {
         $this->photos = new ArrayCollection();
@@ -215,6 +221,30 @@ private ?string $photoDeProfil = null;
 public function setPhotoDeProfil(?string $photoDeProfil): static
 {
     $this->photoDeProfil = $photoDeProfil;
+
+    return $this;
+}
+
+public function getLatitude(): ?float
+{
+    return $this->latitude;
+}
+
+public function setLatitude(?float $latitude): static
+{
+    $this->latitude = $latitude;
+
+    return $this;
+}
+
+public function getLongitude(): ?float
+{
+    return $this->longitude;
+}
+
+public function setLongitude(?float $longitude): static
+{
+    $this->longitude = $longitude;
 
     return $this;
 }

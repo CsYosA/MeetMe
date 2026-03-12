@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Controller;
 
 use App\Form\SearchProfilType;
@@ -6,38 +7,53 @@ use App\Repository\ProfilRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Attribute\Route; 
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
 class RechercheController extends AbstractController
 {
+    #[IsGranted('ROLE_USER')]
     #[Route('/recherche', name: 'app_recherche')]
+    public function index(Request $request, ProfilRepository $profilRepository): Response
+    {
+        $form = $this->createForm(SearchProfilType::class);
+        $form->handleRequest($request);
 
-public function index(Request $request, ProfilRepository $profilRepository): Response
-{
-    $form = $this->createForm(SearchProfilType::class);
-    $form->handleRequest($request);
+        $profils = [];
+        $message = null;
+        $currentUser = $this->getUser();
 
-    $profils = []; 
-    $message = null;
-    $currentUser = $this->getUser();
+        if ($form->isSubmitted() && $form->isValid()) {
+            $data = $form->getData();
 
-    if ($form->isSubmitted() && $form->isValid()) {
-        $data = $form->getData();
+            if ($data['ageMin'] && $data['ageMax'] && $data['ageMin'] > $data['ageMax']) {
+                $this->addFlash('error', 'L\'âge minimum ne peut pas être supérieur à l\'âge maximum !');
+            } else {
+                $monProfil = $currentUser->getProfil();
 
-        if ($data['ageMin'] && $data['ageMax'] && $data['ageMin'] > $data['ageMax']) {
-            $this->addFlash('error', 'Âge min > Âge max !');
-        } else {
-            $profils = $profilRepository->search($data, $currentUser);
+                if ($monProfil && $monProfil->getLatitude() !== null && $monProfil->getLongitude() !== null) {
+                    $profils = $profilRepository->searchWithDistance(
+                        $data, 
+                        $currentUser, 
+                        $monProfil->getLatitude(), 
+                        $monProfil->getLongitude()
+                    );
+                } else {
+                   
+                    $this->addFlash('warning', 'Complétez votre profil avec votre ville pour filtrer par distance.');
+                    $profils = $profilRepository->search($data, $currentUser);
+                }
 
-            if (empty($profils)) {
-                $message = "Aucun profil ne correspond à vos critères.";
+                if (empty($profils)) {
+                    $message = "Aucun profil ne correspond à vos critères dans ce périmètre.";
+                }
             }
         }
-    }
 
-    return $this->render('recherche/index.html.twig', [
-        'form' => $form->createView(),
-        'profils' => $profils,
-        'aucunResultat' => $message
-    ]);
-}
+        return $this->render('recherche/index.html.twig', [
+            'form' => $form->createView(),
+            'profils' => $profils,
+            'aucunResultat' => $message
+        ]);
+    }
 }
