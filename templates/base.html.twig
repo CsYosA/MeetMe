@@ -33,7 +33,6 @@
                         </li>
 
                         {% if app.user %}
-                            {# On compte combien de notifications ne sont pas encore lues #}
                             {% set unread_notifs = app.user.appNotifications|filter(n => not n.estLu) %}
 
                             <li class="nav-item dropdown">
@@ -92,6 +91,9 @@
                                 </li>
                             {% endif %}
 
+                            <a href="{{ path('app_messagerie') }}" class="nav-link">
+                                <i class="bi bi-chat-dots"></i> Messagerie</a>
+
                             <li class="nav-item">
                                 <a class="btn btn-outline-danger btn-sm ms-lg-2 mt-2 mt-lg-0" href="{{ path('app_logout') }}">Déconnexion</a>
                             </li>
@@ -110,7 +112,6 @@
         </nav>
 
         <div class="container py-3">
-            {# --- GESTION DES MESSAGES FLASH (Succès, Erreur, etc.) --- #}
             {% for label, messages in app.flashes %}
                 {% for message in messages %}
                     <div class="alert alert-{{ label == 'error' ? 'danger' : label }} alert-dismissible fade show" role="alert">
@@ -120,7 +121,6 @@
                 {% endfor %}
             {% endfor %}
 
-            {# --- CONTENU DE CHAQUE PAGE --- #}
             {% block body %}{% endblock %}
         </div>
 

@@ -1,20 +1,44 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Hello ChatController!{% endblock %}
+{% block title %}Ma Messagerie{% endblock %}
 
 {% block body %}
-<style>
-    .example-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
-    .example-wrapper code { background: #F5F5F5; padding: 2px 6px; }
-</style>
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <h2 class="mb-4"><i class="bi bi-chat-dots-fill text-primary"></i> Ma Messagerie</h2>
+            
+            <div class="list-group shadow-sm">
+                {% for conv in conversations %}
+                    {# On trouve qui est l'autre personne dans ce match #}
+                    {% set match = conv.idMatch %} 
+                    {% set autrePersonne = (match.userAId == app.user) ? match.userBId : match.userAId %}
+                    
+                    <a href="{{ path('app_chat_show', {'id': conv.id}) }}" class="list-group-item list-group-item-action d-flex align-items-center p-3">
+                        
+                        {% if autrePersonne.profil and autrePersonne.profil.photoDeProfil %}
+                            <img src="{{ asset('uploads/' ~ autrePersonne.profil.photoDeProfil) }}" alt="Photo" class="rounded-circle me-3" style="width: 55px; height: 55px; object-fit: cover;">
+                        {% else %}
+                            <i class="bi bi-person-circle text-secondary fs-1 me-3"></i>
+                        {% endif %}
+                        
+                        <div class="flex-grow-1">
+                        <h5 class="mb-1 fw-bold">{{ autrePersonne.pseudo ?? autrePersonne.email }}</h5>                            
+                        <p class="mb-0 text-muted small">Cliquez pour voir la discussion...</p>
+                        </div>
+                        
+                        <i class="bi bi-chevron-right text-muted"></i>
+                    </a>
+                {% else %}
+                    <div class="p-5 text-center bg-light rounded border">
+                        <i class="bi bi-inbox fs-1 text-muted"></i>
+                        <h4 class="mt-3">Aucun message</h4>
+                        <p class="text-muted">Vous n'avez pas encore de conversations. Allez swiper !</p>
+                    </div>
+                {% endfor %}
+            </div>
 
-<div class="example-wrapper">
-    <h1>Hello {{ controller_name }}! </h1>
-
-    This friendly message is coming from:
-    <ul>
-        <li>Your controller at <code>/home/anayisse/PPIL/ppil/src/Controller/ChatController.php</code></li>
-        <li>Your template at <code>/home/anayisse/PPIL/ppil/templates/chat/index.html.twig</code></li>
-    </ul>
+        </div>
+    </div>
 </div>
 {% endblock %}
