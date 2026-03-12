@@ -13,7 +13,6 @@ use App\Entity\AppNotification;
 
 #[ORM\Entity(repositoryClass: UtilisateurRepository::class)]
 #[UniqueEntity(fields: ['email'], message: 'There is already an account with this email')]
-#[UniqueEntity(fields: ['pseudo'], message: 'This username is already taken.')]
 class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
@@ -24,7 +23,7 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 255)]
     private ?string $email = null;
 
-    #[ORM\Column(length: 255, unique: true)]
+    #[ORM\Column(length: 255)]
     private ?string $pseudo = null;
 
     #[ORM\Column(length: 255)]
@@ -32,6 +31,9 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $etatCompte = null;
+
+    #[ORM\Column(type: 'json')]
+    private array $roles = [];
 
     #[ORM\OneToOne(mappedBy: 'idUtilisateur', cascade: ['persist', 'remove'])]
     private ?Profil $profil = null;
@@ -65,8 +67,7 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(options: ['default' => false])]
     private bool $is_verified = false;
-    #[ORM\Column(type: 'json')]
-    private array $roles = [];
+   
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $piece_identite_path = null;
@@ -90,7 +91,7 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
 
 
 
-
+    
 
 
 
@@ -437,6 +438,5 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
 
         return $this;
     }}
-
 
 
