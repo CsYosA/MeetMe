@@ -46,9 +46,9 @@ class SearchProfilType extends AbstractType
                 'label' => 'Distance max (km)',
                 'attr' => [
                     'min' => 0,
-                    'max' => 100,
+                    'max' => 500,
                     'step' => 5,
-                    'value' => 50, 
+      
                     'class' => 'form-range' 
     ]
 ])
