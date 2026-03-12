@@ -3,7 +3,9 @@
 namespace App\Controller;
 
 use App\Form\SearchProfilType;
+use App\Repository\BlocageRepository;
 use App\Repository\ProfilRepository;
+use App\Entity\Utilisateur;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -14,13 +16,17 @@ class RechercheController extends AbstractController
 {
     #[IsGranted('ROLE_USER')]
     #[Route('/recherche', name: 'app_recherche')]
-    public function index(Request $request, ProfilRepository $profilRepository): Response
-    {
+    public function index(
+        Request $request,
+        ProfilRepository $profilRepository,
+        BlocageRepository $blocageRepository
+    ): Response {
         $form = $this->createForm(SearchProfilType::class);
         $form->handleRequest($request);
 
         $profils = [];
         $message = null;
+        /** @var Utilisateur $currentUser */
         $currentUser = $this->getUser();
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -29,19 +35,27 @@ class RechercheController extends AbstractController
             if ($data['ageMin'] && $data['ageMax'] && $data['ageMin'] > $data['ageMax']) {
                 $this->addFlash('error', 'L\'âge minimum ne peut pas être supérieur à l\'âge maximum !');
             } else {
+                $blockedIds = $blocageRepository->findBlockedIdsByUser($currentUser);
+
                 $monProfil = $currentUser->getProfil();
 
                 if ($monProfil && $monProfil->getLatitude() !== null && $monProfil->getLongitude() !== null) {
                     $profils = $profilRepository->searchWithDistance(
-                        $data, 
-                        $currentUser, 
-                        $monProfil->getLatitude(), 
+                        $data,
+                        $currentUser,
+                        $monProfil->getLatitude(),
                         $monProfil->getLongitude()
                     );
                 } else {
-                   
                     $this->addFlash('warning', 'Complétez votre profil avec votre ville pour filtrer par distance.');
                     $profils = $profilRepository->search($data, $currentUser);
+                }
+
+                if (!empty($blockedIds)) {
+                    $profils = array_values(array_filter($profils, function ($profil) use ($blockedIds) {
+                        $utilisateur = $profil->getIdUtilisateur();
+                        return $utilisateur && !in_array($utilisateur->getId(), $blockedIds);
+                    }));
                 }
 
                 if (empty($profils)) {

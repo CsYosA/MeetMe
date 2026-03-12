@@ -5,8 +5,11 @@ namespace App\Controller;
 use App\Entity\Like;
 use App\Entity\Matchs;
 use App\Entity\AppNotification;
+use App\Entity\PrefVisibilite;
 use App\Entity\Utilisateur;
+use App\Repository\BlocageRepository;
 use App\Repository\LikeRepository;
+use App\Repository\PrefVisibiliteRepository;
 use App\Repository\UtilisateurRepository;
 use App\Service\NotificationService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -25,6 +28,8 @@ class SwipeController extends AbstractController
         string $action, 
         UtilisateurRepository $userRepo, 
         LikeRepository $likeRepo, 
+        PrefVisibiliteRepository $prefVisibiliteRepository,
+        BlocageRepository $blocageRepository,
         EntityManagerInterface $em,
         NotificationService $notifService
     ): Response {
@@ -36,6 +41,17 @@ class SwipeController extends AbstractController
         //On vérifie que la cible existe et qu'on ne se like pas soi-même
         if (!$userB || $userA === $userB) {
             return $this->redirectToRoute('app_home'); 
+        }
+
+        if ($blocageRepository->isBlockedEitherWay($userA, $userB)) {
+            $this->addFlash('warning', 'Interaction impossible: ce profil est bloqué.');
+            return $this->redirectToRoute('app_discover');
+        }
+
+        $preferencesCible = $prefVisibiliteRepository->findByUtilisateur($userB);
+        if (!$this->estVisiblePourUtilisateur($userA, $preferencesCible)) {
+            $this->addFlash('warning', 'Ce profil n\'est plus visible selon ses préférences.');
+            return $this->redirectToRoute('app_discover');
         }
 
         // On bloque si j'ai déjà swipé cette personne
@@ -84,7 +100,7 @@ class SwipeController extends AbstractController
                 $em->persist($match);
                 $em->flush(); 
 
-                $urlTchat = '/chat/start/' . $match->getId();
+                $urlTchat = $this->generateUrl('app_chat_start', ['id' => $match->getId()]);
 
                 // Notifs "Cloche" pour les deux utilisateurs avec le VRAI lien
                 $this->creerNotification($userA, '💥 Tu as matché avec ' . $userB->getPseudo() . ' !', $urlTchat, $em);
@@ -102,7 +118,7 @@ class SwipeController extends AbstractController
                 // C'EST UN SIMPLE LIKE (Pas encore de match)
                 
                 // Notif "Cloche" pour la cible avec le lien vers mon profil !
-                $this->creerNotification($userB, 'Quelqu\'un a flashé sur toi !', '/profil/' . $userA->getId(), $em);
+                $this->creerNotification( $userB,'Quelqu\'un a flashé sur toi !',$this->generateUrl('app_profil_public', ['id' => $userA->getId()]),$em);
 
                 // Envoi Email SEULEMENT si User B est hors ligne
                 if ($this->estHorsLigne($userB)) {
@@ -158,9 +174,18 @@ class SwipeController extends AbstractController
 
    
     #[Route('/decouverte', name: 'app_discover')]
-    public function discover(UtilisateurRepository $userRepo, LikeRepository $likeRepo): Response
+    public function discover(
+        UtilisateurRepository $userRepo,
+        LikeRepository $likeRepo,
+        PrefVisibiliteRepository $prefVisibiliteRepository,
+        BlocageRepository $blocageRepository
+    ): Response
     {
-        $me = $this->getUser(); 
+        /** @var Utilisateur|null $me */
+        $me = $this->getUser();
+        if (!$me instanceof Utilisateur) {
+            throw $this->createAccessDeniedException();
+        }
         
         // On récupère tous les IDs des gens que tu as deja swipés (Like ou Dislike)
         $mesInteractions = $likeRepo->findBy(['sourceUserId' => $me]);
@@ -169,16 +194,40 @@ class SwipeController extends AbstractController
             $idsDejaSwipes[] = $interaction->getTargetUserId()->getId();
         }
 
-    //On cherche un profil valide
-        $tousLesUsers = $userRepo->findAll();
+        $idsBloques = $blocageRepository->findBlockedIdsByUser($me);
+
+        $idsExclus = array_values(array_unique(array_merge($idsDejaSwipes, $idsBloques)));
+        $mesPreferences = $prefVisibiliteRepository->findByUtilisateur($me);
+        $tousLesUsers = $userRepo->findVerifiedUsers($me->getId(), $idsExclus);
+        $preferencesParUtilisateur = [];
+
+        $preferencesCandidats = [];
+        if ($tousLesUsers !== []) {
+            $preferencesCandidats = $prefVisibiliteRepository->findBy(['idUtilisateur' => $tousLesUsers]);
+        }
+
+        foreach ($preferencesCandidats as $preference) {
+            $utilisateurPreference = $preference->getIdUtilisateur();
+            if ($utilisateurPreference instanceof Utilisateur && null !== $utilisateurPreference->getId()) {
+                $preferencesParUtilisateur[$utilisateurPreference->getId()] = $preference;
+            }
+        }
+
         $targetUser = null;
 
         foreach ($tousLesUsers as $u) {
-            // Si l'utilisateur n'est pas moi ET que son ID n'est pas dans la liste des gens déjà swipés
-            if ($u !== $me && !in_array($u->getId(), $idsDejaSwipes)) {
-                $targetUser = $u;
-                break; // On a trouvé un nouveau profil, on s'arrête !
+            $preferencesCible = $preferencesParUtilisateur[$u->getId()] ?? null;
+
+            if (!$this->respecteMesPreferencesDeRecherche($u, $mesPreferences)) {
+                continue;
             }
+
+            if (!$this->estVisiblePourUtilisateur($me, $preferencesCible)) {
+                continue;
+            }
+
+            $targetUser = $u;
+            break;
         }
 
         return $this->render('swipe/discover.html.twig', [
@@ -188,8 +237,26 @@ class SwipeController extends AbstractController
 
 
     #[Route('/profil/{id}', name: 'app_profil_public')]
-    public function profilPublic(Utilisateur $user): Response
+    public function profilPublic(
+        Utilisateur $user,
+        BlocageRepository $blocageRepository,
+        PrefVisibiliteRepository $prefVisibiliteRepository
+    ): Response
     {
+        $currentUser = $this->getUser();
+        if (!$currentUser instanceof Utilisateur) {
+            throw $this->createAccessDeniedException();
+        }
+
+        if ($blocageRepository->isBlockedEitherWay($currentUser, $user)) {
+            throw $this->createNotFoundException();
+        }
+
+        $preferencesCible = $prefVisibiliteRepository->findByUtilisateur($user);
+        if (!$this->estVisiblePourUtilisateur($currentUser, $preferencesCible)) {
+            throw $this->createNotFoundException();
+        }
+
         // On renvoie vers la VRAIE page de profil avec les données de l'utilisateur
         return $this->render('swipe/profil_public.html.twig', [
             'targetUser' => $user
@@ -214,5 +281,77 @@ class SwipeController extends AbstractController
         $cheminImage = '/uploads/photos/' . $photo->getUrl();
         
         return $this->redirect($cheminImage);
+    }
+    /**
+     * Vérifie si un utilisateur respecte les préférences de recherche de l'utilisateur courant
+     * @param Utilisateur $cible
+     * @param mixed $preferences
+     * @return bool
+     */
+    private function respecteMesPreferencesDeRecherche(Utilisateur $cible, ?PrefVisibilite $preferences){
+        if (!$preferences instanceof PrefVisibilite) {
+            return true;
+        }
+
+        $profilCible = $cible->getProfil();
+        $ageCible = $profilCible?->getAge();
+
+        if (null !== $preferences->getAgeMinRecherche() && (null === $ageCible || $ageCible < $preferences->getAgeMinRecherche())) {
+            return false;
+        }
+
+        if (null !== $preferences->getAgeMaxRecherche() && (null === $ageCible || $ageCible > $preferences->getAgeMaxRecherche())) {
+            return false;
+        }
+
+        if (!$this->correspondAuGenre($profilCible?->getGenre(), $preferences->getGenreRecherche())) {
+            return false;
+        }
+        //distancemax à verifier ici une fois implémenté
+        
+        return true;
+    }
+    /**
+     * Vérifie si un utilisateur est visible pour un autre utilisateur selon les préférences de visibilité
+     * @param Utilisateur $utilisateur
+     * @param mixed $preferences
+     * @return bool
+     */
+    private function estVisiblePourUtilisateur(Utilisateur $utilisateur, ?PrefVisibilite $preferences){
+        if (!$preferences instanceof PrefVisibilite) {
+            return true;
+        }
+
+        $profilUtilisateur = $utilisateur->getProfil();
+        $ageUtilisateur = $profilUtilisateur?->getAge();
+
+        if (null !== $preferences->getAgeMinVisible() && (null === $ageUtilisateur || $ageUtilisateur < $preferences->getAgeMinVisible())) {
+            return false;
+        }
+
+        if (null !== $preferences->getAgeMaxVisible() && (null === $ageUtilisateur || $ageUtilisateur > $preferences->getAgeMaxVisible())) {
+            return false;
+        }
+
+        return $this->correspondAuGenre($profilUtilisateur?->getGenre(), $preferences->getGenreVisible());
+    }
+    /**
+     * Retourne true si le genre du profil correspond au genre attendu selon les préférences de recherche ou de visibilité
+     * @param string string||null $genreProfil
+     * @param string string||null $genreAttendu
+     * @return bool true si le genre du profil correspond au genre attendu 
+     */
+     
+    
+    private function correspondAuGenre(?string $genreProfil, ?string $genreAttendu){
+        if (null === $genreAttendu || '' === trim($genreAttendu) || 0 === strcasecmp(trim($genreAttendu), 'Tous')) {
+            return true;
+        }
+
+        if (null === $genreProfil || '' === trim($genreProfil)) {
+            return false;
+        }
+
+        return 0 === strcasecmp(trim($genreProfil), trim($genreAttendu));
     }
 }

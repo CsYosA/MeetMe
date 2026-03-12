@@ -25,9 +25,16 @@
                     <h5 class="mb-0">
                         <i class="bi bi-person-circle text-primary"></i> {{ autrePersonne.email ?? 'Utilisateur' }}
                     </h5>
-                    <div>
-                        <button class="btn btn-sm btn-outline-danger"><i class="bi bi-slash-circle"></i> Bloquer</button>
-                        <button class="btn btn-sm btn-outline-warning"><i class="bi bi-flag"></i> Signaler</button>
+                    <div class="d-flex gap-2">
+                        <form method="post" action="{{ path('app_blocage_create', {'id': autrePersonne.id}) }}" onsubmit="return confirm('Confirmer le blocage de cet utilisateur ?');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('block_user_' ~ autrePersonne.id) }}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                <i class="bi bi-slash-circle"></i> Bloquer
+                            </button>
+                        </form>
+                        <a href="{{ path('app_signalement_new', {'id': autrePersonne.id}) }}" class="btn btn-sm btn-outline-warning">
+                            <i class="bi bi-flag"></i> Signaler
+                        </a>
                     </div>
                 </div>
 
