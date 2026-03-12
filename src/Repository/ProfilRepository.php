@@ -5,6 +5,7 @@ namespace App\Repository;
 use App\Entity\Profil;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Doctrine\ORM\Query\ResultSetMappingBuilder; 
 
 class ProfilRepository extends ServiceEntityRepository
 {
@@ -13,21 +14,19 @@ class ProfilRepository extends ServiceEntityRepository
         parent::__construct($registry, Profil::class);
     }
 
-public function searchWithDistance(array $filters, $currentUser, float $userLat, float $userLon)
+
+
+    public function searchWithDistance(array $filters, $currentUser, float $userLat, float $userLon)
 {
     $em = $this->getEntityManager();
-    
-    $sql = "
-        SELECT p.*, u.pseudo, 
-        (6371 * acos(cos(radians(:lat)) 
-        * cos(radians(p.latitude)) 
-        * cos(radians(p.longitude) - radians(:lon)) 
-        + sin(radians(:lat)) 
-        * sin(radians(p.latitude)))) AS distance 
-        FROM profil p
-        INNER JOIN utilisateur u ON p.id_utilisateur_id = u.id
-        WHERE u.id != :currentUserId
-    ";
+    $rsm = new \Doctrine\ORM\Query\ResultSetMappingBuilder($em);
+    $rsm->addRootEntityFromClassMetadata(Profil::class, 'p');
+
+    $formula = "(6371 * acos(cos(radians(:lat)) * cos(radians(p.latitude)) * cos(radians(p.longitude) - radians(:lon)) + sin(radians(:lat)) * sin(radians(p.latitude))))";
+
+    $sql = "SELECT p.* FROM profil p 
+            INNER JOIN utilisateur u ON p.id_utilisateur_id = u.id 
+            WHERE u.id != :currentUserId";
 
     if (!empty($filters['ageMin'])) {
         $sql .= " AND p.date_naissance <= :dateMax";
@@ -39,25 +38,21 @@ public function searchWithDistance(array $filters, $currentUser, float $userLat,
         $sql .= " AND p.genre IN (:genres)";
     }
 
-    $sql .= " HAVING distance <= :distanceMax ORDER BY distance ASC";
+    $sql .= " HAVING " . $formula . " <= :distanceMax";
+    $sql .= " ORDER BY " . $formula . " ASC";
 
-    $rsm = new \Doctrine\ORM\Query\ResultSetMappingBuilder($em);
-    $rsm->addRootEntityFromClassMetadata(Profil::class, 'p');
-    
     $query = $em->createNativeQuery($sql, $rsm);
-    
+
     $query->setParameter('lat', $userLat);
     $query->setParameter('lon', $userLon);
     $query->setParameter('currentUserId', $currentUser->getId());
-    $query->setParameter('distanceMax', $filters['distanceMax'] ?? 50);
+    $query->setParameter('distanceMax', $filters['distanceMax'] ?? 250);
 
     if (!empty($filters['ageMin'])) {
-        $dateMax = (new \DateTime())->modify('-' . $filters['ageMin'] . ' years');
-        $query->setParameter('dateMax', $dateMax);
+        $query->setParameter('dateMax', (new \DateTime())->modify('-' . $filters['ageMin'] . ' years')->format('Y-m-d'));
     }
     if (!empty($filters['ageMax'])) {
-        $dateMin = (new \DateTime())->modify('-' . ($filters['ageMax'] + 1) . ' years');
-        $query->setParameter('dateMin', $dateMin);
+        $query->setParameter('dateMin', (new \DateTime())->modify('-' . ($filters['ageMax'] + 1) . ' years')->format('Y-m-d'));
     }
     if (!empty($filters['genres'])) {
         $query->setParameter('genres', $filters['genres']);
@@ -65,7 +60,6 @@ public function searchWithDistance(array $filters, $currentUser, float $userLat,
 
     return $query->getResult();
 }
-
     public function search(array $filters, $currentUser = null)
     {
         $qb = $this->createQueryBuilder('p');
