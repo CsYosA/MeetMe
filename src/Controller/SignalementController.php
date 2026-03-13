@@ -20,8 +20,6 @@ class SignalementController extends AbstractController
     #[Route('/signalement/utilisateur/{id}', name: 'app_signalement_new', requirements: ['id' => '\d+'])]
     public function new(int $id,Request $request,EntityManagerInterface $entityManager,SignalementRepository $signalementRepository,UtilisateurRepository $utilisateurRepository) {
         $cible = $utilisateurRepository->find($id);
-        // Si l'utilisateur ciblé n'existe pas on redirige vers la page de découverte avec un message d'erreur
-        // Permet d'éviter des erreurs si quelqu'un change l'URL de signalement à la main
         if (!$cible instanceof Utilisateur) { 
             $this->addFlash('warning', 'Utilisateur inexistant.');
 
@@ -33,13 +31,11 @@ class SignalementController extends AbstractController
         if (!$currentUser instanceof Utilisateur) {
             throw $this->createAccessDeniedException();
         }
-        // Cas : essai de signaler soi-même
         if ($currentUser->getId() === $cible->getId()) {
             $this->addFlash('warning', 'Vous ne pouvez pas vous signaler vous-meme.');
 
             return $this->redirectToRoute('app_discover');
         }
-        // Cas : essai de signaler un utilisateur déjà qu'il a déjà signalé
         if ($signalementRepository->alreadyReportedTarget($currentUser, $cible)) {
             $this->addFlash('warning', 'Vous avez déjà signalé ce compte/contenu.');
 

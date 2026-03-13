@@ -164,7 +164,6 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function eraseCredentials(): void
     {
-        // No transient sensitive data stored on the user.
     }
 
     public function getPassword(): ?string
@@ -198,7 +197,6 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function setProfil(Profil $profil): static
     {
-        // set the owning side of the relation if necessary
         if ($profil->getIdUtilisateur() !== $this) {
             $profil->setIdUtilisateur($this);
         }
@@ -215,7 +213,6 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function setPrefNotification(PrefNotification $prefNotification): static
     {
-        // set the owning side of the relation if necessary
         if ($prefNotification->getIdUtilisateur() !== $this) {
             $prefNotification->setIdUtilisateur($this);
         }
@@ -246,7 +243,6 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     public function removeBloqueur(Blocage $bloqueur): static
     {
         if ($this->bloqueur->removeElement($bloqueur)) {
-            // set the owning side to null (unless already changed)
             if ($bloqueur->getBloqueurId() === $this) {
                 $bloqueur->setBloqueurId(null);
             }
@@ -276,7 +272,6 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     public function removeBloque(Blocage $bloque): static
     {
         if ($this->bloque->removeElement($bloque)) {
-            // set the owning side to null (unless already changed)
             if ($bloque->getBloqueId() === $this) {
                 $bloque->setBloqueId(null);
             }
@@ -306,7 +301,6 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     public function removeSourceLike(Like $sourceLike): static
     {
         if ($this->sourceLike->removeElement($sourceLike)) {
-            // set the owning side to null (unless already changed)
             if ($sourceLike->getSourceUserId() === $this) {
                 $sourceLike->setSourceUserId(null);
             }
@@ -336,7 +330,6 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     public function removeTargetLike(Like $targetLike): static
     {
         if ($this->targetLike->removeElement($targetLike)) {
-            // set the owning side to null (unless already changed)
             if ($targetLike->getTargetUserId() === $this) {
                 $targetLike->setTargetUserId(null);
             }
@@ -417,7 +410,6 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     public function removeAppNotification(AppNotification $appNotification): static
     {
         if ($this->appNotifications->removeElement($appNotification)) {
-            // set the owning side to null (unless already changed)
             if ($appNotification->getUser() === $this) {
                 $appNotification->setUser(null);
             }

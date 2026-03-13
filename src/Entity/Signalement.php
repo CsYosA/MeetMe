@@ -34,8 +34,9 @@ class Signalement
 
     #[ORM\ManyToOne]
     private ?Utilisateur $auteur = null;
-
-    #[ORM\ManyToOne]
+    
+    #[ORM\ManyToOne(targetEntity: Utilisateur::class)]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')] 
     private ?Utilisateur $cible = null;
 
     public function getId(): ?int
