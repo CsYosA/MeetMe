@@ -67,12 +67,27 @@ class AdminSignalementController extends AbstractController
 
         if ($signalement->getAuteur()) {
             $emailAuteur = (new TemplatedEmail())
-                ->from(new Address('admin@app-rencontre.com', 'Modération - App Rencontre'))
+                ->from(new Address('no-reply-admin@MEETME.com', 'Équipe de Modération - MEETME'))
                 ->to((string) $signalement->getAuteur()->getEmail())
                 ->subject('Mise à jour de votre signalement')
                 ->html('<p>Votre signalement a été traité. Décision : ' . strtoupper($decision) . '</p>');
             $mailer->send($emailAuteur);
         }
+        if ($decision === 'avertir' && $signalement->getCible()) {
+        $emailCible = (new TemplatedEmail())
+            ->from(new Address('mno-reply-admin@MEETME.com', 'Équipe de Modération - MEETME'))
+            ->to((string) $signalement->getCible()->getEmail())
+            ->subject('Avertissement concernant votre compte')
+            ->htmlTemplate('emails/avertissement.html.twig') 
+            ->context([
+                'user' => $signalement->getCible(),
+                'motif' => $motif,
+                'date' => new \DateTime(),
+            ]);
+        
+        $mailer->send($emailCible);
+        $this->addFlash('success', 'Avertissement envoyé par email à ' . $signalement->getCible()->getEmail());
+    }
 
         $em->flush();
         $this->addFlash('success', 'Le signalement a été traité.');
