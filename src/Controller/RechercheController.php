@@ -40,12 +40,7 @@ class RechercheController extends AbstractController
                 $monProfil = $currentUser->getProfil();
 
                 if ($monProfil && $monProfil->getLatitude() !== null && $monProfil->getLongitude() !== null) {
-                    $profils = $profilRepository->searchWithDistance(
-                        $data,
-                        $currentUser,
-                        $monProfil->getLatitude(),
-                        $monProfil->getLongitude()
-                    );
+                   $profils = $profilRepository->search($data, $currentUser);
                 } else {
                     $this->addFlash('warning', 'Complétez votre profil avec votre ville pour filtrer par distance.');
                     $profils = $profilRepository->search($data, $currentUser);
