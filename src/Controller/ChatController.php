@@ -4,6 +4,8 @@ namespace App\Controller;
 
 use App\Entity\Conversation;
 use App\Entity\Message;
+use App\Entity\Matchs;
+use App\Repository\MatchsRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -19,6 +21,26 @@ use App\Service\NotificationService;
 #[IsGranted('IS_AUTHENTICATED_FULLY')]
 class ChatController extends AbstractController
 {
+    #[Route('', name: 'app_messagerie', methods: ['GET'])]
+    public function index(MatchsRepository $matchRepo): Response
+    {
+        $user = $this->getUser();
+        if (!$user instanceof Utilisateur) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $matchsA = $matchRepo->findBy(['userA_id' => $user]);
+        $matchsB = $matchRepo->findBy(['userB_id' => $user]);
+        $tousMesMatchs = array_merge($matchsA, $matchsB);
+
+        usort($tousMesMatchs, static function (Matchs $a, Matchs $b): int {
+            return $b->getDateMatch() <=> $a->getDateMatch();
+        });
+
+        return $this->render('chat/index.html.twig', [
+            'matchs' => $tousMesMatchs,
+        ]);
+    }
 
     
     #[Route('/start/{id}', name: 'app_chat_start')]

@@ -30,11 +30,14 @@ class NotificationController extends AbstractController
         // 4. On te redirige ENFIN vers le vrai lien (le profil ou le chat)
         $lien = $notification->getLien();
         $baseUrl = rtrim($request->getBaseUrl(), '/');
+        $path = parse_url($lien, PHP_URL_PATH);
 
-        if (str_starts_with($lien, '/chat/start/')) {
-            $lien = '/messagerie/start/' . substr($lien, strlen('/chat/start/'));
-        } elseif (str_starts_with($lien, '/chat/')) {
-            $lien = '/messagerie/' . substr($lien, strlen('/chat/'));
+        if (is_string($path)) {
+            if (preg_match('#^/(?:chat|messagerie)/start/(\d+)$#', $path, $matches)) {
+                $lien = $this->generateUrl('app_chat_start', ['id' => $matches[1]]);
+            } elseif (preg_match('#^/(?:chat|messagerie)/(\d+)$#', $path, $matches)) {
+                $lien = $this->generateUrl('app_chat_show', ['id' => $matches[1]]);
+            }
         }
 
         if ('' !== $baseUrl && str_starts_with($lien, '/')&& !str_starts_with($lien, $baseUrl . '/')) {
