@@ -157,35 +157,48 @@ class SwipeController extends AbstractController
     }
 
    
-    #[Route('/decouverte', name: 'app_discover')]
-    public function discover(UtilisateurRepository $userRepo, LikeRepository $likeRepo): Response
+   #[Route('/decouverte/{offset}', name: 'app_discover', defaults: ['offset' => 0])]
+    public function discover(int $offset, UtilisateurRepository $userRepo, LikeRepository $likeRepo): Response
     {
         $me = $this->getUser(); 
         
-        // On récupère tous les IDs des gens que tu as deja swipés (Like ou Dislike)
+        //On récupère les IDs déjà swipés
         $mesInteractions = $likeRepo->findBy(['sourceUserId' => $me]);
         $idsDejaSwipes = [];
         foreach ($mesInteractions as $interaction) {
             $idsDejaSwipes[] = $interaction->getTargetUserId()->getId();
         }
 
-    //On cherche un profil valide
+        //On récupère TOUS les profils valides (pas moi, pas déjà swipés)
         $tousLesUsers = $userRepo->findAll();
-        $targetUser = null;
+        $usersNonSwipes = [];
 
         foreach ($tousLesUsers as $u) {
-            // Si l'utilisateur n'est pas moi ET que son ID n'est pas dans la liste des gens déjà swipés
             if ($u !== $me && !in_array($u->getId(), $idsDejaSwipes)) {
-                $targetUser = $u;
-                break; // On a trouvé un nouveau profil, on s'arrête !
+                $usersNonSwipes[] = $u; // On remplit notre liste de candidats
             }
         }
 
+        //Sécurité : si l'offset dans l'URL est invalide, on le corrige
+        if ($offset < 0) {
+            $offset = 0;
+        } elseif ($offset >= count($usersNonSwipes) && count($usersNonSwipes) > 0) {
+            $offset = count($usersNonSwipes) - 1;
+        }
+
+        //On cible l'utilisateur actuel selon l'offset
+        $targetUser = $usersNonSwipes[$offset] ?? null;
+
+        // On calcule s'il y a quelqu'un avant et quelqu'un après
+        $prevOffset = ($offset > 0) ? $offset - 1 : null;
+        $nextOffset = ($offset < count($usersNonSwipes) - 1) ? $offset + 1 : null;
+
         return $this->render('swipe/discover.html.twig', [
-            'targetUser' => $targetUser
+            'targetUser' => $targetUser,
+            'prevOffset' => $prevOffset,
+            'nextOffset' => $nextOffset
         ]);
     }
-
 
     #[Route('/profil/{id}', name: 'app_profil_public')]
     public function profilPublic(Utilisateur $user): Response
