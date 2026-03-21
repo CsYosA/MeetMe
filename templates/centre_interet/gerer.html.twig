@@ -1,0 +1,139 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes Centres d'intérêt{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+
+            {# Titre + bouton retour #}
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3><i class="bi bi-heart"></i> Mes Centres d'intérêt</h3>
+                <a href="{{ path('app_profil') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Retour au profil
+                </a>
+            </div>
+
+            {# Liste des centres actuels #}
+            <div class="card shadow-sm border-0 rounded-4 mb-4">
+                <div class="card-header bg-primary text-white rounded-top-4">
+                    <h5 class="mb-0">
+                        <i class="bi bi-list-ul"></i> Mes centres actuels
+                        <span class="badge bg-light text-primary ms-2">{{ centres|length }}</span>
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if centres|length > 0 %}
+                        <div class="list-group">
+                            {% for centre in centres %}
+                                <div class="list-group-item">
+
+                                    {# Affichage normal #}
+                                    <div class="d-flex justify-content-between align-items-center"
+                                         id="affichage-{{ centre.id }}">
+                                        <span>
+                                            <i class="bi bi-tag-fill text-primary"></i>
+                                            {{ centre.libelle }}
+                                        </span>
+                                        <div class="d-flex gap-2">
+                                            {# Bouton Modifier #}
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-primary"
+                                                    onclick="afficherFormModifier({{ centre.id }})">
+                                                <i class="bi bi-pencil"></i> Modifier
+                                            </button>
+
+                                            {# Bouton Supprimer #}
+                                            <form action="{{ path('app_centre_interet_supprimer', {'id': centre.id}) }}"
+                                                  method="POST"
+                                                  onsubmit="return confirm('Supprimer ce centre d\'intérêt ?')">
+
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                    <i class="bi bi-trash"></i> Supprimer
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+
+                                    {# Formulaire de modification (caché par défaut) #}
+                                    <form action="{{ path('app_centre_interet_modifier', {'id': centre.id}) }}"
+                                          method="POST"
+                                          id="form-modifier-{{ centre.id }}"
+                                          class="d-none mt-2">
+
+                                        <div class="input-group">
+                                            <input type="text"
+                                                   name="libelle"
+                                                   value="{{ centre.libelle }}"
+                                                   class="form-control form-control-sm"
+                                                   maxlength="30"
+                                                   required>
+                                            <button type="submit" class="btn btn-sm btn-success">
+                                                <i class="bi bi-check"></i> Enregistrer
+                                            </button>
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-secondary"
+                                                    onclick="cacherFormModifier({{ centre.id }})">
+                                                Annuler
+                                            </button>
+                                        </div>
+                                    </form>
+
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center py-3">
+                            <i class="bi bi-info-circle"></i>
+                            Aucun centre d'intérêt renseigné. Ajoutez-en un ci-dessous !
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+
+            {# Formulaire d'ajout #}
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-header bg-success text-white rounded-top-4">
+                    <h5 class="mb-0">
+                        <i class="bi bi-plus-circle"></i> Ajouter un centre d'intérêt
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form action="{{ path('app_centre_interet_ajouter') }}" method="POST">
+                        <div class="input-group mb-2">
+                            <input type="text"
+                                   name="libelle"
+                                   class="form-control"
+                                   placeholder="Ex: Musique, Voyage, Cuisine..."
+                                   maxlength="30"
+                                   required>
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-plus-lg"></i> Ajouter
+                            </button>
+                        </div>
+                        <small class="text-muted">
+                            <i class="bi bi-info-circle"></i>
+                            Maximum 30 caractères.
+                        </small>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+function afficherFormModifier(id) {
+    document.getElementById('affichage-' + id).classList.add('d-none');
+    document.getElementById('form-modifier-' + id).classList.remove('d-none');
+}
+
+function cacherFormModifier(id) {
+    document.getElementById('affichage-' + id).classList.remove('d-none');
+    document.getElementById('form-modifier-' + id).classList.add('d-none');
+}
+</script>
+
+{% endblock %}

@@ -24,8 +24,13 @@
             <div class="card shadow">
                 <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
                     <h5 class="mb-0">Mes Informations</h5>
-                    <a href="{{ path('app_profil_edit') }}" class="btn btn-sm btn-light">Modifier</a>
-                    <a href="{{ path('app_profil_notifications') }}" class="btn btn-sm btn-info text-white ms-2">Notifications</a>
+                    <div class="d-flex gap-2">
+                        <a href="{{ path('app_profil_edit') }}" class="btn btn-sm btn-light">Modifier</a>
+                        <a href="{{ path('app_profil_notifications') }}" class="btn btn-sm btn-info text-white">Notifications</a>
+                        <a href="{{ path('app_centre_interet_index') }}" class="btn btn-sm btn-warning">
+                            <i class="bi bi-heart"></i> Centres d'intérêt
+                        </a>
+                    </div>
                 </div>
                 <div class="card-body">
                     <table class="table">
@@ -55,11 +60,11 @@
                         {% for photo in profil.photos %}
                             <div class="col-6 col-sm-4 mb-3">
                                 <div class="position-relative">
-                                    <img src="{{ asset('uploads/galerie/' ~ photo.url) }}" 
-                                         class="img-thumbnail w-100" 
+                                    <img src="{{ asset('uploads/galerie/' ~ photo.url) }}"
+                                         class="img-thumbnail w-100"
                                          style="height: 120px; object-fit: cover;">
-                                    
-                                    <a href="/profil/photo/supprimer/{{ photo.id }}" 
+
+                                    <a href="/profil/photo/supprimer/{{ photo.id }}"
                                        class="btn btn-danger btn-sm position-absolute top-0 end-0 m-1"
                                        onclick="return confirm('Supprimer cette photo ?')">×</a>
                                 </div>

@@ -2,9 +2,7 @@
 
 namespace App\Form;
 
-use App\Entity\CentreInteret;
 use App\Entity\Profil;
-use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
@@ -25,14 +23,14 @@ class ProfilType extends AbstractType
         $dateMax = new \DateTime('-18 years');
 
         $builder
-        
+
        ->add('dateNaissance', DateType::class, [
                 'label' => 'Date de naissance',
-                'widget' => 'single_text', 
+                'widget' => 'single_text',
                 'attr' => [
                     'class' => 'form-control',
                     // On dit au calendrier : "On ne peut pas aller plus loin que 2008"
-                    'max' => $dateMax->format('Y-m-d') 
+                    'max' => $dateMax->format('Y-m-d')
                 ],
                 'constraints' => [
                     new LessThanOrEqual([
@@ -81,18 +79,11 @@ class ProfilType extends AbstractType
                 'attr' => ['class' => 'form-control', 'rows' => 4]
             ])
             // Ici on gère la relation ManyToMany avec les Centres d'Intérêt
-            ->add('centreInterets', EntityType::class, [
-                'class' => CentreInteret::class,
-                'choice_label' => 'libelle', // Ce qui s'affiche (ex: "Sport", "Musique")
-                'multiple' => true,          // On peut en choisir plusieurs
-                'expanded' => true,          // Affiche des Checkbox au lieu d'une liste
-                'label' => 'Vos centres d\'intérêt',
-                'attr' => ['class' => 'd-flex flex-wrap gap-3']
-            ])
+
 
             ->add('photoDeProfilFile', FileType::class, [
                 'label' => 'Ma photo de profil principale',
-                'mapped' => false, 
+                'mapped' => false,
                 'required' => false,
                 'attr' => ['class' => 'form-control'],
                 'constraints' => [
@@ -106,12 +97,12 @@ class ProfilType extends AbstractType
 
             ->add('galerieFiles', FileType::class, [
                 'label' => 'Ajouter des photos à ma galerie',
-                'mapped' => false, 
+                'mapped' => false,
                 'required' => false,
-                'multiple' => true, 
+                'multiple' => true,
                 'attr' => ['class' => 'form-control'],
                 'constraints' => [
-                    new All([ 
+                    new All([
                         'constraints' => [
                             new Image([
                                 'maxSize' => '5M',
@@ -121,7 +112,7 @@ class ProfilType extends AbstractType
                     ]),
                 ],
             ]);
-            
+
     }
 
     public function configureOptions(OptionsResolver $resolver): void

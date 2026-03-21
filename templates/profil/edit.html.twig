@@ -10,7 +10,7 @@
                 <div class="card-header bg-primary text-white">
                     <h2 class="h5 mb-0">Modifier mon profil et mes photos</h2>
                 </div>
-                
+
                 <div class="card-body">
                     {% for message in app.flashes('success') %}
                         <div class="alert alert-success">{{ message }}</div>
@@ -23,8 +23,8 @@
                                 <h4 class="h6 fw-bold mb-3">Photo de profil</h4>
                                 <div class="text-center mb-3">
                                     {% if profil.photoDeProfil %}
-                                        <img src="{{ asset('uploads/profil/' ~ profil.photoDeProfil) }}" 
-                                             class="img-thumbnail rounded-circle" 
+                                        <img src="{{ asset('uploads/profil/' ~ profil.photoDeProfil) }}"
+                                             class="img-thumbnail rounded-circle"
                                              style="width: 150px; height: 150px; object-fit: cover;">
                                     {% else %}
                                         <div class="bg-light rounded-circle d-inline-block p-5 text-muted">
@@ -40,11 +40,11 @@
                                 <div class="row g-2 mb-3">
                                     {% for photo in profil.photos %}
                                         <div class="col-4 col-sm-3 position-relative">
-                                            <img src="{{ asset('uploads/galerie/' ~ photo.url) }}" 
-                                                 class="img-fluid rounded border" 
+                                            <img src="{{ asset('uploads/galerie/' ~ photo.url) }}"
+                                                 class="img-fluid rounded border"
                                                  style="height: 100px; width: 100%; object-fit: cover;">
-                                            
-                                            <a href="{{ path('app_photo_delete', {'id': photo.id}) }}" 
+
+                                            <a href="{{ path('app_photo_delete', {'id': photo.id}) }}"
                                                class="btn btn-danger btn-sm position-absolute top-0 end-0 m-1"
                                                onclick="return confirm('Supprimer cette photo ?')">
                                                ×
@@ -85,17 +85,7 @@
                             {{ form_row(form.bio) }}
                         </div>
 
-                        <div class="mb-3">
-                            <label class="form-label fw-bold">Vos centres d'intérêt</label>
-                            <div class="d-flex flex-wrap gap-2">
-                                {% for child in form.centreInterets %}
-                                    <div class="form-check form-check-inline border rounded p-2 px-3">
-                                        {{ form_widget(child, {'attr': {'class': 'form-check-input'}}) }}
-                                        {{ form_label(child, null, {'label_attr': {'class': 'form-check-label'}}) }}
-                                    </div>
-                                {% endfor %}
-                            </div>
-                        </div>
+
 
                         <div class="d-grid mt-4">
                             <button type="submit" class="btn btn-primary btn-lg">Mettre à jour mon profil</button>
@@ -122,18 +112,18 @@
             const form = villeInput.closest('form'); //On récupère le formulaire
 
             if (villeInput && dataList && form) {
-                
-                //La recherche de ville 
+
+                //La recherche de ville
                 villeInput.addEventListener('input', function() {
                     const saisie = this.value.trim();
-                    
+
                     if (saisie.length >= 2) {
                         const url = `https://geo.api.gouv.fr/communes?nom=${encodeURIComponent(saisie)}&fields=nom&boost=population&limit=5`;
-                        
+
                         fetch(url)
                             .then(response => response.json())
                             .then(data => {
-                                dataList.innerHTML = ''; 
+                                dataList.innerHTML = '';
                                 data.forEach(ville => {
                                     const option = document.createElement('option');
                                     option.value = ville.nom;
@@ -146,14 +136,14 @@
                     }
                 });
 
-                // Le blocage du formulaire si la ville est inventée 
+                // Le blocage du formulaire si la ville est inventée
                 form.addEventListener('submit', function(event) {
                     const saisie = villeInput.value.trim();
-                    
+
                     // Si le champ n'est pas vide
                     if (saisie !== '') {
                         let villeEstValide = false;
-                        
+
                         // On vérifie si ce qui est écrit correspond EXACTEMENT à une option du menu déroulant
                         for (let i = 0; i < dataList.options.length; i++) {
                             if (dataList.options[i].value.toLowerCase() === saisie.toLowerCase()) {
