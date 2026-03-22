@@ -44,7 +44,6 @@ class SwipeController extends AbstractController
         }
 
         if ($blocageRepository->isBlockedEitherWay($userA, $userB)) {
-            $this->addFlash('warning', 'Interaction impossible: ce profil est bloqué.');
             return $this->redirectToRoute('app_discover');
         }
 

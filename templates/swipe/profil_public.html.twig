@@ -70,10 +70,18 @@
                         {% endif %}
                     </h2>
 
-                    <div class="mb-3">
+                    <div class="mb-3 d-flex flex-wrap gap-2">
                         <a href="{{ path('app_signalement_new', {'id': targetUser.id}) }}" class="btn btn-outline-danger btn-sm rounded-pill">
                             <i class="bi bi-flag-fill me-1"></i> Signaler ce profil
                         </a>
+                        {% if app.user and app.user.id != targetUser.id %}
+                            <form method="post" action="{{ path('app_blocage_create', {'id': targetUser.id}) }}" class="d-inline">
+                                <input type="hidden" name="_token" value="{{ csrf_token('blocage_' ~ targetUser.id) }}">
+                                <button type="submit" class="btn btn-outline-secondary btn-sm rounded-pill" onclick="return confirm('Bloquer cet utilisateur ?');">
+                                    <i class="bi bi-slash-circle me-1"></i> Bloquer
+                                </button>
+                            </form>
+                        {% endif %}
                     </div>
 
                     {% if targetUser.profil %}

@@ -21,7 +21,6 @@
                         </div>
                         <span class="badge bg-primary ms-3" id="distanceValue" style="min-width: 60px;">50 km</span>
                     </div>
-                    <small class="text-muted" id="locStatus"></small>
                 </div>
             </div>
 
@@ -76,30 +75,27 @@
 {% block javascripts %}
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    const distanceSlider = document.getElementById('distanceRange');
+    const distanceSlider = document.getElementById('distanceRange') || document.querySelector('input[type="range"]');
     const distanceDisplay = document.getElementById('distanceValue');
-    const statusText = document.getElementById('locStatus');
 
-    if (distanceSlider) {
-        distanceDisplay.textContent = distanceSlider.value + " km";
-        
-        distanceSlider.addEventListener('input', function() {
-            distanceDisplay.textContent = this.value + " km";
-        });
+    if (!distanceSlider || !distanceDisplay) {
+        return;
     }
 
-    if ("geolocation" in navigator) {
-        navigator.geolocation.getCurrentPosition(
-            (position) => {
-                statusText.innerHTML = "✅ Géolocalisation active";
-                statusText.className = "text-success small";
-            },
-            (error) => {
-                statusText.innerHTML = "❌ Localisation indisponible.";
-                statusText.className = "text-danger small";
-            }
-        );
-    }
+    const updateDistanceDisplay = function() {
+        distanceDisplay.textContent = distanceSlider.value + ' km';
+    };
+
+    updateDistanceDisplay();
+    distanceSlider.addEventListener('input', updateDistanceDisplay);
+    distanceSlider.addEventListener('change', updateDistanceDisplay);
+    distanceSlider.addEventListener('mousemove', function() {
+        if (document.activeElement === distanceSlider) {
+            updateDistanceDisplay();
+        }
+    });
+    distanceSlider.addEventListener('touchmove', updateDistanceDisplay);
+    distanceSlider.addEventListener('touchend', updateDistanceDisplay);
 });
 </script>
 {% endblock %}

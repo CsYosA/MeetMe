@@ -4,8 +4,8 @@ namespace App\Repository;
 
 use App\Entity\Profil;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\Query\ResultSetMappingBuilder;
 use Doctrine\Persistence\ManagerRegistry;
-
 
 class ProfilRepository extends ServiceEntityRepository
 {
@@ -13,59 +13,78 @@ class ProfilRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, Profil::class);
     }
-    public function search(array $filters,$currentUser = null)
-{
-    $qb = $this->createQueryBuilder('p');
 
-    if ($currentUser) {
-        $qb->andWhere('p.idUtilisateur != :user')
-           ->setParameter('user', $currentUser);
+    public function searchWithDistance(array $filters, $currentUser, float $userLat, float $userLon): array
+    {
+        $em = $this->getEntityManager();
+        $rsm = new ResultSetMappingBuilder($em);
+        $rsm->addRootEntityFromClassMetadata(Profil::class, 'p');
+
+        $formula = '(6371 * acos(cos(radians(:lat)) * cos(radians(p.latitude)) * cos(radians(p.longitude) - radians(:lon)) + sin(radians(:lat)) * sin(radians(p.latitude))))';
+
+        $sql = 'SELECT p.* FROM profil p INNER JOIN utilisateur u ON p.id_utilisateur_id = u.id WHERE u.id != :currentUserId';
+
+        if (!empty($filters['ageMin'])) {
+            $sql .= ' AND p.date_naissance <= :dateMax';
+        }
+        if (!empty($filters['ageMax'])) {
+            $sql .= ' AND p.date_naissance >= :dateMin';
+        }
+        if (!empty($filters['genres'])) {
+            $sql .= ' AND p.genre IN (:genres)';
+        }
+
+        $sql .= ' AND p.latitude IS NOT NULL AND p.longitude IS NOT NULL';
+        $sql .= ' HAVING ' . $formula . ' <= :distanceMax';
+        $sql .= ' ORDER BY ' . $formula . ' ASC';
+
+        $query = $em->createNativeQuery($sql, $rsm);
+        $query->setParameter('lat', $userLat);
+        $query->setParameter('lon', $userLon);
+        $query->setParameter('currentUserId', $currentUser->getId());
+        $query->setParameter('distanceMax', $filters['distanceMax'] ?? 50);
+
+        if (!empty($filters['ageMin'])) {
+            $query->setParameter('dateMax', (new \DateTime())->modify('-' . $filters['ageMin'] . ' years')->format('Y-m-d'));
+        }
+        if (!empty($filters['ageMax'])) {
+            $query->setParameter('dateMin', (new \DateTime())->modify('-' . ($filters['ageMax'] + 1) . ' years')->format('Y-m-d'));
+        }
+        if (!empty($filters['genres'])) {
+            $query->setParameter('genres', $filters['genres']);
+        }
+
+        return $query->getResult();
     }
-   
-    if (!empty($filters['ageMin'])) {
-        $dateMax = new \DateTime();
-        $dateMax->modify('-' . $filters['ageMin'] . ' years');
-        $qb->andWhere('p.dateNaissance <= :dateMax')
-           ->setParameter('dateMax', $dateMax);
+
+    public function search(array $filters, $currentUser = null): array
+    {
+        $qb = $this->createQueryBuilder('p');
+
+        if ($currentUser) {
+            $qb->andWhere('p.idUtilisateur != :user')
+                ->setParameter('user', $currentUser);
+        }
+
+        if (!empty($filters['ageMin'])) {
+            $dateMax = new \DateTime();
+            $dateMax->modify('-' . $filters['ageMin'] . ' years');
+            $qb->andWhere('p.dateNaissance <= :dateMax')
+                ->setParameter('dateMax', $dateMax);
+        }
+
+        if (!empty($filters['ageMax'])) {
+            $dateMin = new \DateTime();
+            $dateMin->modify('-' . ($filters['ageMax'] + 1) . ' years');
+            $qb->andWhere('p.dateNaissance >= :dateMin')
+                ->setParameter('dateMin', $dateMin);
+        }
+
+        if (!empty($filters['genres'])) {
+            $qb->andWhere('p.genre IN (:genres)')
+                ->setParameter('genres', $filters['genres']);
+        }
+
+        return $qb->getQuery()->getResult();
     }
-
-    if (!empty($filters['ageMax'])) {
-        $dateMin = new \DateTime();
-        $dateMin->modify('-' . ($filters['ageMax'] + 1) . ' years');
-        $qb->andWhere('p.dateNaissance >= :dateMin')
-           ->setParameter('dateMin', $dateMin);
-    }
-
-    if (!empty($filters['genres'])) {
-        $qb->andWhere('p.genre IN (:genres)')
-           ->setParameter('genres', $filters['genres']);
-    }
-
-    return $qb->getQuery()->getResult();
-}
-
-    //    /**
-    //     * @return Profil[] Returns an array of Profil objects
-    //     */
-    //    public function findByExampleField($value): array
-    //    {
-    //        return $this->createQueryBuilder('p')
-    //            ->andWhere('p.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->orderBy('p.id', 'ASC')
-    //            ->setMaxResults(10)
-    //            ->getQuery()
-    //            ->getResult()
-    //        ;
-    //    }
-
-    //    public function findOneBySomeField($value): ?Profil
-    //    {
-    //        return $this->createQueryBuilder('p')
-    //            ->andWhere('p.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->getQuery()
-    //            ->getOneOrNullResult()
-    //        ;
-    //    }
 }

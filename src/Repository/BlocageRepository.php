@@ -70,4 +70,33 @@ class BlocageRepository extends ServiceEntityRepository
 
         return (int) $count > 0;
     }
+
+    public function findActiveByPair(Utilisateur $bloqueur, Utilisateur $bloque): ?Blocage
+    {
+        return $this->createQueryBuilder('b')
+            ->andWhere('b.bloqueurId = :bloqueur')
+            ->andWhere('b.bloqueId = :bloque')
+            ->andWhere('(b.actif = :actif OR b.actif IS NULL)')
+            ->setParameter('bloqueur', $bloqueur)
+            ->setParameter('bloque', $bloque)
+            ->setParameter('actif', true)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
+
+    /**
+     * @return Blocage[]
+     */
+    public function findBlockedUsersByBlocker(Utilisateur $bloqueur): array
+    {
+        return $this->createQueryBuilder('b')
+            ->andWhere('b.bloqueurId = :bloqueur')
+            ->andWhere('(b.actif = :actif OR b.actif IS NULL)')
+            ->setParameter('bloqueur', $bloqueur)
+            ->setParameter('actif', true)
+            ->orderBy('b.dateBlocage', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
 }

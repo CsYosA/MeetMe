@@ -18,6 +18,7 @@ use App\Entity\PrefNotification;
 use App\Form\PrefNotificationType;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 #[IsGranted('ROLE_USER')] // Il faut être connecté
 class ProfilController extends AbstractController
@@ -44,7 +45,12 @@ class ProfilController extends AbstractController
 
 
 #[Route('/profil/editer', name: 'app_profil_edit')]
-public function editer(Request $request, EntityManagerInterface $em, SluggerInterface $slugger): Response
+public function editer(
+    Request $request,
+    EntityManagerInterface $em,
+    SluggerInterface $slugger,
+    HttpClientInterface $client
+): Response
 {
     /** @var \App\Entity\Utilisateur $user */
     $user = $this->getUser();
@@ -60,6 +66,32 @@ public function editer(Request $request, EntityManagerInterface $em, SluggerInte
     $form->handleRequest($request);
 
     if ($form->isSubmitted() && $form->isValid()) {
+        $ville = $profil->getVille();
+        if ($ville) {
+            try {
+                $response = $client->request('GET', 'https://api-adresse.data.gouv.fr/search/', [
+                    'query' => [
+                        'q' => $ville,
+                        'type' => 'municipality',
+                        'limit' => 1,
+                    ],
+                ]);
+                $data = $response->toArray(false);
+
+                if (!empty($data['features'][0]['geometry']['coordinates'])) {
+                    $profil->setLongitude((float) $data['features'][0]['geometry']['coordinates'][0]);
+                    $profil->setLatitude((float) $data['features'][0]['geometry']['coordinates'][1]);
+                } else {
+                    $profil->setLatitude(null);
+                    $profil->setLongitude(null);
+                }
+            } catch (\Throwable $exception) {
+                // Le profil reste enregistrable même si le géocodage échoue.
+            }
+        } else {
+            $profil->setLatitude(null);
+            $profil->setLongitude(null);
+        }
 
         $photoProfilFile = $form->get('photoDeProfilFile')->getData();
         if ($photoProfilFile) {

@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\Conversation;
 use App\Entity\Message;
 use App\Entity\Matchs;
+use App\Repository\BlocageRepository;
 use App\Repository\MatchsRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -22,7 +23,7 @@ use App\Service\NotificationService;
 class ChatController extends AbstractController
 {
     #[Route('', name: 'app_messagerie', methods: ['GET'])]
-    public function index(MatchsRepository $matchRepo): Response
+    public function index(MatchsRepository $matchRepo, BlocageRepository $blocageRepository): Response
     {
         $user = $this->getUser();
         if (!$user instanceof Utilisateur) {
@@ -31,7 +32,11 @@ class ChatController extends AbstractController
 
         $matchsA = $matchRepo->findBy(['userA_id' => $user]);
         $matchsB = $matchRepo->findBy(['userB_id' => $user]);
-        $tousMesMatchs = array_merge($matchsA, $matchsB);
+        $tousMesMatchs = array_values(array_filter(array_merge($matchsA, $matchsB), function (Matchs $match) use ($user, $blocageRepository): bool {
+            $autrePersonne = $match->getUserAId() === $user ? $match->getUserBId() : $match->getUserAId();
+
+            return $autrePersonne instanceof Utilisateur && !$blocageRepository->isBlockedEitherWay($user, $autrePersonne);
+        }));
 
         usort($tousMesMatchs, static function (Matchs $a, Matchs $b): int {
             return $b->getDateMatch() <=> $a->getDateMatch();
@@ -44,9 +49,13 @@ class ChatController extends AbstractController
 
     
     #[Route('/start/{id}', name: 'app_chat_start')]
-    public function startChat(int $id, EntityManagerInterface $em): Response
+    public function startChat(int $id, EntityManagerInterface $em, BlocageRepository $blocageRepository): Response
     {
         $user = $this->getUser();
+        if (!$user instanceof Utilisateur) {
+            throw $this->createAccessDeniedException();
+        }
+
         //On récupère le match via son ID
         $match = $em->getRepository(\App\Entity\Matchs::class)->find($id);
 
@@ -57,6 +66,11 @@ class ChatController extends AbstractController
         //Sécurité : Vérifier que l'utilisateur fait bien partie de ce match
         if ($match->getUserAId() !== $user && $match->getUserBId() !== $user) {
             throw $this->createAccessDeniedException('Vous n\'êtes pas autorisé à accéder à ce tchat.');
+        }
+
+        $autrePersonne = $match->getUserAId() === $user ? $match->getUserBId() : $match->getUserAId();
+        if ($autrePersonne instanceof Utilisateur && $blocageRepository->isBlockedEitherWay($user, $autrePersonne)) {
+            return $this->redirectToRoute('app_messagerie');
         }
 
         //On cherche s'il y a déjà une conversation associée à ce match
@@ -78,9 +92,13 @@ class ChatController extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_chat_show', methods: ['GET', 'POST'])]
-    public function show(Conversation $conversation, Request $request, EntityManagerInterface $em,NotificationService $notifService): Response
+    public function show(Conversation $conversation, Request $request, EntityManagerInterface $em, NotificationService $notifService, BlocageRepository $blocageRepository): Response
     {
         $user = $this->getUser();
+        if (!$user instanceof Utilisateur) {
+            throw $this->createAccessDeniedException();
+        }
+
         $match = $conversation->getIdMatch();
 
         if ($match->getUserAId() !== $user && $match->getUserBId() !== $user) {
@@ -88,6 +106,10 @@ class ChatController extends AbstractController
         }
 
         $autrePersonne = ($match->getUserAId() === $user) ? $match->getUserBId() : $match->getUserAId();
+        if ($autrePersonne instanceof Utilisateur && $blocageRepository->isBlockedEitherWay($user, $autrePersonne)) {
+            return $this->redirectToRoute('app_messagerie');
+        }
+
         $peutDiscuter = $match->isActif();
 
         if ($request->isMethod('POST') && $peutDiscuter) {
