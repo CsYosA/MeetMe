@@ -21,6 +21,7 @@
                         </div>
                         <span class="badge bg-primary ms-3" id="distanceValue" style="min-width: 60px;">50 km</span>
                     </div>
+                    <small class="text-muted" id="locStatus"></small>
                 </div>
             </div>
 
@@ -75,27 +76,36 @@
 {% block javascripts %}
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+    // On essaie de récupérer l'élément via ton ID forcé, 
+    // sinon on cherche l'input type range du formulaire
     const distanceSlider = document.getElementById('distanceRange') || document.querySelector('input[type="range"]');
     const distanceDisplay = document.getElementById('distanceValue');
 
-    if (!distanceSlider || !distanceDisplay) {
-        return;
+    if (distanceSlider && distanceDisplay) {
+        // MISE À JOUR INITIALE : 
+        // Pour que la valeur affichée soit celle du curseur au chargement (ex: après recherche)
+        distanceDisplay.textContent = distanceSlider.value + " km";
+
+        // MISE À JOUR EN DIRECT :
+        distanceSlider.addEventListener('input', function() {
+            distanceDisplay.textContent = this.value + " km";
+        });
     }
 
-    const updateDistanceDisplay = function() {
-        distanceDisplay.textContent = distanceSlider.value + ' km';
-    };
-
-    updateDistanceDisplay();
-    distanceSlider.addEventListener('input', updateDistanceDisplay);
-    distanceSlider.addEventListener('change', updateDistanceDisplay);
-    distanceSlider.addEventListener('mousemove', function() {
-        if (document.activeElement === distanceSlider) {
-            updateDistanceDisplay();
-        }
-    });
-    distanceSlider.addEventListener('touchmove', updateDistanceDisplay);
-    distanceSlider.addEventListener('touchend', updateDistanceDisplay);
+    // --- Gestion du statut de géolocalisation ---
+    const statusText = document.getElementById('locStatus');
+    if (statusText && "geolocation" in navigator) {
+        navigator.geolocation.getCurrentPosition(
+            () => {
+                statusText.innerHTML = "✅ Géolocalisation active";
+                statusText.className = "text-success small";
+            },
+            () => {
+                statusText.innerHTML = "❌ Localisation indisponible.";
+                statusText.className = "text-danger small";
+            }
+        );
+    }
 });
 </script>
 {% endblock %}
