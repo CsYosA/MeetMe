@@ -23,13 +23,13 @@ class Like
     #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
     private ?\DateTime $dateLike = null;
 
-    #[ORM\ManyToOne(inversedBy: 'sourceLike')]
-    #[ORM\JoinColumn(nullable: false)]
-    private ?Utilisateur $sourceUserId = null;
+#[ORM\ManyToOne(targetEntity: Utilisateur::class, inversedBy: 'sourceLike')]
+#[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')] 
+private ?Utilisateur $sourceUserId = null;
 
-    #[ORM\ManyToOne(inversedBy: 'targetLike')]
-    #[ORM\JoinColumn(nullable: false)]
-    private ?Utilisateur $targetUserId = null;
+#[ORM\ManyToOne(targetEntity: Utilisateur::class, inversedBy: 'targetLike')]
+#[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')] 
+private ?Utilisateur $targetUserId = null;
 
     #[ORM\Column]
     private ?bool $isLike = null;
