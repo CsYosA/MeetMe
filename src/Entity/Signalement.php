@@ -20,8 +20,8 @@ class Signalement
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $description = null;
 
-    #[ORM\Column(type: Types::DATE_IMMUTABLE)]
-    private ?\DateTimeImmutable $dateCreation = null;
+    #[ORM\Column(type: Types::DATETIME_MUTABLE)]
+    private ?\DateTime $dateCreation = null;
 
     #[ORM\Column(length: 50)]
     private ?string $statut = null;
@@ -34,8 +34,9 @@ class Signalement
 
     #[ORM\ManyToOne]
     private ?Utilisateur $auteur = null;
-
-    #[ORM\ManyToOne]
+    
+    #[ORM\ManyToOne(targetEntity: Utilisateur::class)]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')] 
     private ?Utilisateur $cible = null;
 
     public function getId(): ?int
@@ -67,12 +68,12 @@ class Signalement
         return $this;
     }
 
-    public function getDateCreation(): ?\DateTimeImmutable
+    public function getDateCreation(): ?\DateTime
     {
         return $this->dateCreation;
     }
 
-    public function setDateCreation(\DateTimeImmutable $dateCreation): static
+    public function setDateCreation(\DateTime $dateCreation): static
     {
         $this->dateCreation = $dateCreation;
 
