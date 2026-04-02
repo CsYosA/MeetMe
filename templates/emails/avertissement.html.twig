@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Avertissement de modération</title>
+</head>
+<body>
+    <div class="header">
+        <h1>💕 MEETME </h1>
+    </div>
+    <h1>Avertissement de modération</h1>
+    <p>Bonjour {{ user.pseudo }},</p>
+
+    <p>Nous vous informons qu'un signalement à votre encontre a été traité par notre équipe de modération.</p>
+
+    <div style="background: #fff3cd; border: 1px solid #ffeeba; padding: 15px; margin: 20px 0;">
+        <strong>Motif de l'avertissement :</strong>{{ motif }}<br>
+        <p><small>Date du traitement : {{ date|date('d/m/Y H:i') }}</small></p>
+    </div>
+
+    <p>Nous vous prions de respecter nos conditions générales d'utilisation pour éviter une suspension définitive de votre compte.</p>
+    <p>Cordialement,<br>L'équipe de modération - MEETME</p>
+
+</body>
