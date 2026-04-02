@@ -86,16 +86,20 @@
                                     <li class="dropdown-header fw-bold">Mes Notifications</li>
 
                                     {% set all_notifs = app.user.appNotifications|sort((a, b) => b.dateCreation <=> a.dateCreation) %}
-
                                     {% if all_notifs|length > 0 %}
                                         {% for notif in all_notifs|slice(0, 5) %}
-                                            <li>
-                                                <a class="dropdown-item {% if not notif.estLu %}bg-light fw-bold{% endif %}" href="{{ path('app_notification_read', {'id': notif.id}) }}" style="white-space: normal; font-size: 0.9rem; border-bottom: 1px solid #eee;">
-                                                    {{ notif.message }}
-                                                    <br>
-                                                    <small class="text-muted">{{ notif.dateCreation|date('d/m/Y à H:i') }}</small>
-                                                </a>
-                                            </li>
+                                            {# On vérifie si le message n'est pas vide (sécurité) #}
+                                            {% if notif.message is defined and notif.message is not empty %}
+                                                <li>
+                                                    <a class="dropdown-item {% if not notif.estLu %}bg-light fw-bold{% endif %}" 
+                                                    href="{{ path('app_notification_read', {'id': notif.id}) }}" 
+                                                    style="white-space: normal; font-size: 0.9rem; border-bottom: 1px solid #eee;">
+                                                        {{ notif.message }}
+                                                        <br>
+                                                        <small class="text-muted">{{ notif.dateCreation|date('d/m/Y à H:i') }}</small>
+                                                    </a>
+                                                </li>
+                                            {% endif %}
                                         {% endfor %}
                                     {% else %}
                                         <li><span class="dropdown-item text-muted text-center py-3" style="font-size: 0.9rem;">Aucune notification</span></li>

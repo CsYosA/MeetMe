@@ -40,4 +40,16 @@ class AppNotificationRepository extends ServiceEntityRepository
     //            ->getOneOrNullResult()
     //        ;
     //    }
+
+    // Dans AppNotificationRepository.php
+
+public function findValidNotifications($user)
+{
+    return $this->createQueryBuilder('n')
+        ->where('n.user = :user')
+        ->setParameter('user', $user)
+        ->orderBy('n.dateCreation', 'DESC')
+        ->getQuery()
+        ->getResult();
+}
 }

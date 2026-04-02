@@ -32,11 +32,24 @@ class ChatController extends AbstractController
 
         $matchsA = $matchRepo->findBy(['userA_id' => $user]);
         $matchsB = $matchRepo->findBy(['userB_id' => $user]);
-        $tousMesMatchs = array_values(array_filter(array_merge($matchsA, $matchsB), function (Matchs $match) use ($user, $blocageRepository): bool {
-            $autrePersonne = $match->getUserAId() === $user ? $match->getUserBId() : $match->getUserAId();
+        
+        $tousMesMatchs = [];
+        $tousLesMatchsBruts = array_merge($matchsA, $matchsB);
 
-            return $autrePersonne instanceof Utilisateur && !$blocageRepository->isBlockedEitherWay($user, $autrePersonne);
-        }));
+        foreach ($tousLesMatchsBruts as $match) {
+            try {
+                $autrePersonne = $match->getUserAId() === $user ? $match->getUserBId() : $match->getUserAId();
+
+                if ($autrePersonne !== null && $autrePersonne->getPseudo() !== null) {
+                    
+                    if (!$blocageRepository->isBlockedEitherWay($user, $autrePersonne)) {
+                        $tousMesMatchs[] = $match;
+                    }
+                }
+            } catch (\Doctrine\ORM\EntityNotFoundException $e) {
+                continue;
+            }
+        }
 
         usort($tousMesMatchs, static function (Matchs $a, Matchs $b): int {
             return $b->getDateMatch() <=> $a->getDateMatch();
@@ -56,14 +69,12 @@ class ChatController extends AbstractController
             throw $this->createAccessDeniedException();
         }
 
-        //On récupère le match via son ID
         $match = $em->getRepository(\App\Entity\Matchs::class)->find($id);
 
         if (!$match) {
             throw $this->createNotFoundException('Match introuvable.');
         }
 
-        //Sécurité : Vérifier que l'utilisateur fait bien partie de ce match
         if ($match->getUserAId() !== $user && $match->getUserBId() !== $user) {
             throw $this->createAccessDeniedException('Vous n\'êtes pas autorisé à accéder à ce tchat.');
         }
@@ -73,10 +84,8 @@ class ChatController extends AbstractController
             return $this->redirectToRoute('app_messagerie');
         }
 
-        //On cherche s'il y a déjà une conversation associée à ce match
         $conversation = $em->getRepository(Conversation::class)->findOneBy(['idMatch' => $match]);
 
-        // Si c'est le tout premier clic sur "Discuter", on crée la conversation !
         if (!$conversation) {
             $conversation = new Conversation();
             $conversation->setIdMatch($match);
@@ -87,7 +96,6 @@ class ChatController extends AbstractController
             $em->flush();
         }
 
-        //On redirige vers la page de tchat avec le bon ID de conversation !
         return $this->redirectToRoute('app_chat_show', ['id' => $conversation->getId()]);
     }
 
@@ -106,7 +114,17 @@ class ChatController extends AbstractController
         }
 
         $autrePersonne = ($match->getUserAId() === $user) ? $match->getUserBId() : $match->getUserAId();
-        if ($autrePersonne instanceof Utilisateur && $blocageRepository->isBlockedEitherWay($user, $autrePersonne)) {
+
+        try {
+            if ($autrePersonne === null || $autrePersonne->getPseudo() === null) {
+                throw new \Doctrine\ORM\EntityNotFoundException();
+            }
+        } catch (\Doctrine\ORM\EntityNotFoundException $e) {
+            $this->addFlash('danger', 'Cette conversation n\'est plus disponible car l\'utilisateur a quitté la plateforme.');
+            return $this->redirectToRoute('app_messagerie');
+        }
+
+        if ($blocageRepository->isBlockedEitherWay($user, $autrePersonne)) {
             return $this->redirectToRoute('app_messagerie');
         }
 
@@ -126,22 +144,14 @@ class ChatController extends AbstractController
                 $em->persist($message);
                 $em->flush();
 
-                //Notification "Cloche" interne pour le destinataire
                 $lienTchat = '/chat/' . $conversation->getId();
                 $this->creerNotification($autrePersonne, '💬 Nouveau message de ' . $user->getPseudo(), $lienTchat, $em);
 
-                //Notification E-mail si l'autre personne n'est pas connectée
                 if ($this->estHorsLigne($autrePersonne)) {
-                    $notifService->envoyerEmailSiAutorise(
-                        $autrePersonne, 
-                        'Tu as reçu un message ! 💬', 
-                        '<p>' . $user->getPseudo() . ' t\'a envoyé un nouveau message. <br>Connecte-toi vite pour lui répondre !</p>'
-                    );
+                    $notifService->envoyerEmailSiAutorise($autrePersonne, 'Tu as reçu un message ! 💬', '<p>' . $user->getPseudo() . ' t\'a envoyé un message.</p>');
                 }
                 
-                // On sauvegarde la notification
                 $em->flush();
-
                 return $this->redirectToRoute('app_chat_show', ['id' => $conversation->getId()]);
             }
         }
@@ -164,9 +174,7 @@ class ChatController extends AbstractController
         ]);
     }
 
-    /**
-     * Crée une notification dans la base de données
-     */
+
     private function creerNotification(Utilisateur $user, string $message, string $lien, EntityManagerInterface $em): void
     {
         $notification = new AppNotification();
@@ -179,18 +187,14 @@ class ChatController extends AbstractController
         $em->persist($notification);
     }
 
-    /**
-     * Vérifie si l'utilisateur est inactif depuis plus de 5 minutes
-     */
     private function estHorsLigne(Utilisateur $user): bool
     {
         $derniereActivite = $user->getDerniereActiviteAt();
         
         if ($derniereActivite === null) {
-            return true; // S'il n'a jamais eu d'activité enregistrée, il est hors ligne
+            return true; 
         }
 
-        // Si la date actuelle MOINS 5 minutes est plus récente que sa dernière activité, il est hors ligne
         $limite = new \DateTime('-5 minutes');
         return $derniereActivite < $limite;
     }

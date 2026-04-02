@@ -26,12 +26,11 @@ class Matchs
     private ?\DateTime $dateMatch = null;
 
     #[ORM\ManyToOne]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')] 
     private ?Utilisateur $userA_id = null;
 
     #[ORM\ManyToOne]
-    #[ORM\JoinColumn(nullable: false)]
-    private ?Utilisateur $userB_id = null;
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]    private ?Utilisateur $userB_id = null;
 
     #[ORM\OneToOne(mappedBy: 'idMatch', cascade: ['persist', 'remove'])]
     private ?Conversation $conversation = null;
