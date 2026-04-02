@@ -25,6 +25,7 @@ class ProfilRepository extends ServiceEntityRepository
     $sql = "SELECT DISTINCT p.* FROM profil p 
             INNER JOIN utilisateur u ON p.id_utilisateur_id = u.id ";
 
+    // On utilise tes noms de colonnes : profil_id et centre_interet_id
     if (!empty($filters['centresInteret'])) {
         $sql .= " INNER JOIN profil_centre_interet pci ON pci.profil_id = p.id ";
     }
@@ -41,6 +42,7 @@ class ProfilRepository extends ServiceEntityRepository
         $sql .= " AND p.genre IN (:genres)";
     }
 
+    // Filtre des centres d'intérêt
     if (!empty($filters['centresInteret'])) {
         $sql .= " AND pci.centre_interet_id IN (:centres)";
     }
@@ -51,19 +53,23 @@ class ProfilRepository extends ServiceEntityRepository
 
     $query = $em->createNativeQuery($sql, $rsm);
 
+    // Paramètres de base
     $query->setParameter('lat', $userLat);
     $query->setParameter('lon', $userLon);
     $query->setParameter('currentUserId', $currentUser->getId());
     $query->setParameter('distanceMax', $filters['distanceMax'] ?? 250);
 
+    // --- SÉCURITÉ POUR LES CENTRES D'INTÉRÊT ---
     if (!empty($filters['centresInteret'])) {
         $ciIds = [];
         foreach ($filters['centresInteret'] as $ci) {
+            // Si c'est un objet CentreInteret, on prend son ID, sinon on garde la valeur
             $ciIds[] = is_object($ci) ? $ci->getId() : $ci;
         }
         $query->setParameter('centres', $ciIds);
     }
 
+    // Autres paramètres optionnels
     if (!empty($filters['ageMin'])) {
         $query->setParameter('dateMax', (new \DateTime())->modify('-' . $filters['ageMin'] . ' years')->format('Y-m-d'));
     }
