@@ -1,9 +1,13 @@
 <?php
+
 namespace App\Form;
 
+use App\Entity\CentreInteret; 
+use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
+use Symfony\Component\Form\Extension\Core\Type\RangeType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\Range;
@@ -41,32 +45,31 @@ class SearchProfilType extends AbstractType
                 'multiple' => true,
                 'required' => false
             ])
-            ->add('distanceMax', \Symfony\Component\Form\Extension\Core\Type\RangeType::class, [
+            ->add('distanceMax', RangeType::class, [
                 'required' => false,
                 'label' => 'Distance max (km)',
                 'attr' => [
                     'min' => 0,
                     'max' => 1000,
                     'step' => 10,
-      
                     'class' => 'form-range' 
-    ]
-])
-            ->add('centresInteret', ChoiceType::class, [
-                'choices' => [
-                    'Sport' => 'sport',
-                    'Musique' => 'musique',
-                    'Voyage' => 'voyage',
-                    'Cuisine' => 'cuisine'
-                ],
+                ]
+            ])
+            ->add('centresInteret', EntityType::class, [
+                'class' => CentreInteret::class,
+                'choice_label' => 'libelle', 
                 'expanded' => true,
                 'multiple' => true,
-                'required' => false
+                'required' => false,
+                'label' => 'Centres d\'intérêt'
             ]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults(['method' => 'GET', 'csrf_protection' => false]);
+        $resolver->setDefaults([
+            'method' => 'GET', 
+            'csrf_protection' => false
+        ]);
     }
 }
