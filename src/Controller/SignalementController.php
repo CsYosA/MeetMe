@@ -47,7 +47,7 @@ class SignalementController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $signalement->setAuteur($currentUser);
             $signalement->setCible($cible);
-            $signalement->setDateCreation(new \DateTimeImmutable());
+            $signalement->setDateCreation(new \DateTime());
             $signalement->setStatut('nouveau');
 
             $entityManager->persist($signalement);
