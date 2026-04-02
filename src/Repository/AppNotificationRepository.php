@@ -41,7 +41,6 @@ class AppNotificationRepository extends ServiceEntityRepository
     //        ;
     //    }
 
-    // Dans AppNotificationRepository.php
 
 public function findValidNotifications($user)
 {
