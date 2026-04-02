@@ -39,24 +39,12 @@ class SignalementController extends AbstractController
 
             return $this->redirectToRoute('app_discover');
         }
-        // Cas : essai de signaler un utilisateur déjà qu'il a déjà signalé
-        if ($signalementRepository->alreadyReportedTarget($currentUser, $cible)) {
-            $this->addFlash('warning', 'Vous avez déjà signalé ce compte/contenu.');
-
-            return $this->redirectToRoute('app_discover');
-        }
 
         $signalement = new Signalement();
         $form = $this->createForm(SignalementType::class, $signalement);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            if ($signalementRepository->alreadyReportedTarget($currentUser, $cible)) {
-                $this->addFlash('warning', 'Vous avez déjà signalé ce compte/contenu.');
-
-                return $this->redirectToRoute('app_discover');
-            }
-
             $signalement->setAuteur($currentUser);
             $signalement->setCible($cible);
             $signalement->setDateCreation(new \DateTimeImmutable());
