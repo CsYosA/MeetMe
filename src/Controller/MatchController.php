@@ -13,7 +13,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_USER')]
 class MatchController extends AbstractController
 {
-    #[Route('/mes-matchs', name: 'app_mes_matchs')]
+   #[Route('/mes-matchs', name: 'app_mes_matchs')]
     public function index(MatchsRepository $matchRepo, BlocageRepository $blocageRepository): Response
     {
         /** @var Utilisateur|null $me */
@@ -24,32 +24,33 @@ class MatchController extends AbstractController
 
         $blockedIds = $blocageRepository->findBlockedIdsByUser($me);
 
-        // On récupère tous les matchs où je suis User A
         $matchsA = $matchRepo->findBy(['userA_id' => $me]);
-        // On récupère tous les matchs où je suis User B
         $matchsB = $matchRepo->findBy(['userB_id' => $me]);
-        
-        // On fusionne les deux listes
-        $tousMesMatchs = array_merge($matchsA, $matchsB);
+        $tousLesMatchsBruts = array_merge($matchsA, $matchsB);
 
-        if ($blockedIds !== []) {
-            $tousMesMatchs = array_values(array_filter($tousMesMatchs, static function ($match) use ($me, $blockedIds): bool {
+        $matchsValides = [];
+
+        foreach ($tousLesMatchsBruts as $match) {
+            try {
                 $otherUser = $match->getUserAId() === $me ? $match->getUserBId() : $match->getUserAId();
-                if (!$otherUser) {
-                    return false;
-                }
 
-                return !in_array($otherUser->getId(), $blockedIds, true);
-            }));
+                if ($otherUser !== null && $otherUser->getPseudo() !== null) {
+                    
+                    if (!in_array($otherUser->getId(), $blockedIds, true)) {
+                        $matchsValides[] = $match;
+                    }
+                }
+            } catch (\Doctrine\ORM\EntityNotFoundException $e) {
+                continue;
+            }
         }
 
-        // On les trie pour avoir les plus récents en premier
-        usort($tousMesMatchs, function($a, $b) {
+        usort($matchsValides, function($a, $b) {
             return $b->getDateMatch() <=> $a->getDateMatch();
         });
 
         return $this->render('match/index.html.twig', [
-            'matchs' => $tousMesMatchs,
+            'matchs' => $matchsValides,
         ]);
     }
 }
