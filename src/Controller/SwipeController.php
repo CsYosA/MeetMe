@@ -24,23 +24,23 @@ class SwipeController extends AbstractController
 {
     #[Route('/swipe/{id}/{action}', name: 'app_swipe')]
     public function swipe(
-        int $id, 
-        string $action, 
-        UtilisateurRepository $userRepo, 
-        LikeRepository $likeRepo, 
+        int $id,
+        string $action,
+        UtilisateurRepository $userRepo,
+        LikeRepository $likeRepo,
         PrefVisibiliteRepository $prefVisibiliteRepository,
         BlocageRepository $blocageRepository,
         EntityManagerInterface $em,
         NotificationService $notifService
     ): Response {
-        
+
         /** @var Utilisateur $userA */
         $userA = $this->getUser(); // Moi (celui qui swipe)
         $userB = $userRepo->find($id); // La personne que je regarde
 
         //On vérifie que la cible existe et qu'on ne se like pas soi-même
         if (!$userB || $userA === $userB) {
-            return $this->redirectToRoute('app_home'); 
+            return $this->redirectToRoute('app_home');
         }
 
         if ($blocageRepository->isBlockedEitherWay($userA, $userB)) {
@@ -67,16 +67,16 @@ class SwipeController extends AbstractController
         $isLike = ($action === 'like'); // Si l'URL dit "like" -> true. Sinon "dislike" -> false.
 
         $like = new Like();
-        $like->setIdLike(rand(1, 999999)); 
+        $like->setIdLike(rand(1, 999999));
         $like->setSourceUserId($userA);
         $like->setTargetUserId($userB);
         $like->setDateLike(new \DateTime());
-        $like->setIsLike($isLike); 
+        $like->setIsLike($isLike);
 
         $em->persist($like); // On prépare la sauvegarde
 
-       
-        
+
+
         // Si c'est un SWIPE DROIT
         if ($isLike) {
             // L'autre m'a-t-il déjà dit Oui ?
@@ -88,16 +88,16 @@ class SwipeController extends AbstractController
 
             if ($mutualLike) {
                 //C'EST UN MATCH !
-                
+
                 $match = new Matchs();
                 $match->setIdMatch(rand(1, 999999));
                 $match->setUserAId($userA);
                 $match->setUserBId($userB);
                 $match->setDateMatch(new \DateTime());
                 $match->setActif(true);
-                
+
                 $em->persist($match);
-                $em->flush(); 
+                $em->flush();
 
                 $urlTchat = $this->generateUrl('app_chat_start', ['id' => $match->getId()]);
 
@@ -115,7 +115,7 @@ class SwipeController extends AbstractController
 
             } else {
                 // C'EST UN SIMPLE LIKE (Pas encore de match)
-                
+
                 // Notif "Cloche" pour la cible avec le lien vers mon profil !
                 $this->creerNotification( $userB,'Quelqu\'un a flashé sur toi !',$this->generateUrl('app_profil_public', ['id' => $userA->getId()]),$em);
 
@@ -126,19 +126,19 @@ class SwipeController extends AbstractController
 
                 $this->addFlash('success', 'Ton Like a bien été envoyé !');
             }
-        } 
-        // Si c'est un SWIPE GAUCHE 
+        }
+        // Si c'est un SWIPE GAUCHE
         else {
             // On a déjà enregistré $isLike = false au début.
         }
 
-        
-        $em->flush(); 
 
-        return $this->redirectToRoute('app_discover'); 
+        $em->flush();
+
+        return $this->redirectToRoute('app_discover');
     }
 
-    
+
 
     /**
      * Crée une notification dans la base de données
@@ -151,7 +151,7 @@ class SwipeController extends AbstractController
         $notification->setLien($lien);
         $notification->setEstLu(false);
         $notification->setDateCreation(new \DateTime());
-        
+
         $em->persist($notification);
     }
 
@@ -161,7 +161,7 @@ class SwipeController extends AbstractController
     private function estHorsLigne(Utilisateur $user): bool
     {
         $derniereActivite = $user->getDerniereActiviteAt();
-        
+
         if ($derniereActivite === null) {
             return true; // S'il n'a jamais eu d'activité enregistrée, il est hors ligne
         }
@@ -171,11 +171,11 @@ class SwipeController extends AbstractController
         return $derniereActivite < $limite;
     }
 
-   
+
    #[Route('/decouverte/{offset}', name: 'app_discover', defaults: ['offset' => 0])]
     public function discover(
-        int $offset, 
-        UtilisateurRepository $userRepo, 
+        int $offset,
+        UtilisateurRepository $userRepo,
         LikeRepository $likeRepo,
         PrefVisibiliteRepository $prefVisibiliteRepository,
         BlocageRepository $blocageRepository
@@ -185,7 +185,7 @@ class SwipeController extends AbstractController
         if (!$me instanceof Utilisateur) {
             throw $this->createAccessDeniedException();
         }
-        
+
         // 1. On récupère les IDs déjà swipés
         $mesInteractions = $likeRepo->findBy(['sourceUserId' => $me]);
         $idsDejaSwipes = [];
@@ -198,13 +198,13 @@ class SwipeController extends AbstractController
 
         // 3. On fusionne les IDs à exclure (déjà swipés + bloqués)
         $idsExclus = array_values(array_unique(array_merge($idsDejaSwipes, $idsBloques)));
-        
+
         // 4. On récupère les préférences de l'utilisateur courant
         $mesPreferences = $prefVisibiliteRepository->findByUtilisateur($me);
-        
+
         // 5. On cherche les utilisateurs vérifiés en excluant les mauvais IDs
         $tousLesUsers = $userRepo->findVerifiedUsers($me->getId(), $idsExclus);
-        
+
         // 6. On prépare les préférences des cibles
         $preferencesParUtilisateur = [];
         $preferencesCandidats = [];
@@ -225,7 +225,7 @@ class SwipeController extends AbstractController
             $preferencesCible = $preferencesParUtilisateur[$u->getId()] ?? null;
 
             // Vérifie mes préférences de recherche
-            if (!$this->respecteMesPreferencesDeRecherche($u, $mesPreferences)) {
+            if (!$this->respecteMesPreferencesDeRecherche($u, $mesPreferences, $me)) {
                 continue;
             }
 
@@ -300,7 +300,7 @@ class SwipeController extends AbstractController
 
         // Si la photo existe, on redirige le navigateur vers le vrai fichier physique
         $cheminImage = '/uploads/photos/' . $photo->getUrl();
-        
+
         return $this->redirect($cheminImage);
     }
     /**
@@ -309,7 +309,8 @@ class SwipeController extends AbstractController
      * @param mixed $preferences
      * @return bool
      */
-    private function respecteMesPreferencesDeRecherche(Utilisateur $cible, ?PrefVisibilite $preferences){
+    private function respecteMesPreferencesDeRecherche(Utilisateur $cible, ?PrefVisibilite $preferences, Utilisateur $me): bool
+    {
         if (!$preferences instanceof PrefVisibilite) {
             return true;
         }
@@ -317,19 +318,32 @@ class SwipeController extends AbstractController
         $profilCible = $cible->getProfil();
         $ageCible = $profilCible?->getAge();
 
-        if (null !== $preferences->getAgeMinRecherche() && (null === $ageCible || $ageCible < $preferences->getAgeMinRecherche())) {
-            return false;
-        }
-
-        if (null !== $preferences->getAgeMaxRecherche() && (null === $ageCible || $ageCible > $preferences->getAgeMaxRecherche())) {
-            return false;
+        if ($ageCible !== null) {
+            if ($preferences->getAgeMinRecherche() !== null && $ageCible < $preferences->getAgeMinRecherche()) {
+                return false;
+            }
+            if ($preferences->getAgeMaxRecherche() !== null && $ageCible > $preferences->getAgeMaxRecherche()) {
+                return false;
+            }
         }
 
         if (!$this->correspondAuGenre($profilCible?->getGenre(), $preferences->getGenreRecherche())) {
             return false;
         }
-        //distancemax à verifier ici une fois implémenté
-        
+        if ($preferences->getDistanceMax() !== null) {
+            $latMoi = $me->getProfil()?->getLatitude();
+            $lonMoi = $me->getProfil()?->getLongitude();
+            $latCible = $profilCible?->getLatitude();
+            $lonCible = $profilCible?->getLongitude();
+
+            if ($latMoi && $lonMoi && $latCible && $lonCible) {
+                $distance = $this->calculerDistance($latMoi, $lonMoi, $latCible, $lonCible);
+                if ($distance > $preferences->getDistanceMax()) {
+                    return false;
+                }
+            }
+        }
+
         return true;
     }
     /**
@@ -338,7 +352,8 @@ class SwipeController extends AbstractController
      * @param mixed $preferences
      * @return bool
      */
-    private function estVisiblePourUtilisateur(Utilisateur $utilisateur, ?PrefVisibilite $preferences){
+    private function estVisiblePourUtilisateur(Utilisateur $utilisateur, ?PrefVisibilite $preferences): bool
+    {
         if (!$preferences instanceof PrefVisibilite) {
             return true;
         }
@@ -346,12 +361,13 @@ class SwipeController extends AbstractController
         $profilUtilisateur = $utilisateur->getProfil();
         $ageUtilisateur = $profilUtilisateur?->getAge();
 
-        if (null !== $preferences->getAgeMinVisible() && (null === $ageUtilisateur || $ageUtilisateur < $preferences->getAgeMinVisible())) {
-            return false;
-        }
-
-        if (null !== $preferences->getAgeMaxVisible() && (null === $ageUtilisateur || $ageUtilisateur > $preferences->getAgeMaxVisible())) {
-            return false;
+        if ($ageUtilisateur !== null) {
+            if ($preferences->getAgeMinVisible() !== null && $ageUtilisateur < $preferences->getAgeMinVisible()) {
+                return false;
+            }
+            if ($preferences->getAgeMaxVisible() !== null && $ageUtilisateur > $preferences->getAgeMaxVisible()) {
+                return false;
+            }
         }
 
         return $this->correspondAuGenre($profilUtilisateur?->getGenre(), $preferences->getGenreVisible());
@@ -360,10 +376,10 @@ class SwipeController extends AbstractController
      * Retourne true si le genre du profil correspond au genre attendu selon les préférences de recherche ou de visibilité
      * @param string string||null $genreProfil
      * @param string string||null $genreAttendu
-     * @return bool true si le genre du profil correspond au genre attendu 
+     * @return bool true si le genre du profil correspond au genre attendu
      */
-     
-    
+
+
     private function correspondAuGenre(?string $genreProfil, ?string $genreAttendu){
         if (null === $genreAttendu || '' === trim($genreAttendu) || 0 === strcasecmp(trim($genreAttendu), 'Tous')) {
             return true;
@@ -375,4 +391,16 @@ class SwipeController extends AbstractController
 
         return 0 === strcasecmp(trim($genreProfil), trim($genreAttendu));
     }
+
+    private function calculerDistance(float $lat1, float $lon1, float $lat2, float $lon2): float
+    {
+        $rayonTerre = 6371; // km
+        $dLat = deg2rad($lat2 - $lat1);
+        $dLon = deg2rad($lon2 - $lon1);
+        $a = sin($dLat/2) * sin($dLat/2) +
+            cos(deg2rad($lat1)) * cos(deg2rad($lat2)) *
+            sin($dLon/2) * sin($dLon/2);
+        return $rayonTerre * 2 * atan2(sqrt($a), sqrt(1-$a));
+    }
+
 }
