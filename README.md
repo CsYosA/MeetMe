@@ -92,7 +92,15 @@ Il faut créer le schéma directement à partir des entités :
 php bin/console doctrine:schema:update --force
 ```
 
-### 7. Démarrer l'application
+### 7. Charger les données de départ pour centres d'intérêts
+
+Pour avoir les champs et données nécessaires dans l'application lancez :
+
+```bash
+php bin/console doctrine:fixtures:load
+```
+
+### 8. Démarrer l'application
 
 Commande recommandée si Symfony CLI est installé :
 
@@ -100,7 +108,7 @@ Commande recommandée si Symfony CLI est installé :
 symfony server:start
 ```
 
-### 8. Ouvrir l'application
+### 9. Ouvrir l'application
 
 Dans votre navigateur, ouvrez :
 
@@ -116,5 +124,6 @@ cd ppil
 composer install
 php bin/console doctrine:database:create
 php bin/console doctrine:schema:update --force
+php bin/console doctrine:fixtures:load
 symfony server:start
 ```
