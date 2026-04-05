@@ -48,6 +48,7 @@ class SearchProfilType extends AbstractType
             ->add('distanceMax', RangeType::class, [
                 'required' => false,
                 'label' => 'Distance max (km)',
+                'data' => 50,
                 'attr' => [
                     'min' => 0,
                     'max' => 1000,

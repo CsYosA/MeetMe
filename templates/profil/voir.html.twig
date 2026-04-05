@@ -64,7 +64,7 @@
                                          class="img-thumbnail w-100"
                                          style="height: 120px; object-fit: cover;">
 
-                                    <a href="/profil/photo/supprimer/{{ photo.id }}"
+                                    <a href="{{ path('app_photo_delete', {'id': photo.id}) }}"
                                        class="btn btn-danger btn-sm position-absolute top-0 end-0 m-1"
                                        onclick="return confirm('Supprimer cette photo ?')">×</a>
                                 </div>

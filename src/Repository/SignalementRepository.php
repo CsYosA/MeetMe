@@ -23,8 +23,10 @@ class SignalementRepository extends ServiceEntityRepository
             ->select('COUNT(s.id)')
             ->andWhere('s.auteur = :auteur')
             ->andWhere('s.cible = :cible')
+            ->andWhere('s.statut != :statutTraite')
             ->setParameter('auteur', $auteur)
             ->setParameter('cible', $cible)
+            ->setParameter('statutTraite', 'traité')
             ->getQuery()
             ->getSingleScalarResult() > 0;
     }

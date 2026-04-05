@@ -115,7 +115,7 @@ class BlocageController extends AbstractController
         $source = $request->headers->get('referer');
 
         if (is_string($source) && $source !== '') {
-            if (str_contains($source, '/chat')) {
+            if (str_contains($source, '/chat') || str_contains($source, '/messagerie')) {
                 return $this->redirectToRoute('app_messagerie');
             }
         }

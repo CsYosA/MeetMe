@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Discussion avec {{ autrePersonne.email ?? 'Utilisateur' }}{% endblock %}
+{% block title %}Discussion avec {{ autrePersonne.pseudo ?? autrePersonne.email ?? 'Utilisateur' }}{% endblock %}
 
 {% block stylesheets %}
 <style>
@@ -22,8 +22,19 @@
                 
                 {# EN-TÊTE DU TCHAT #}
                 <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
-                    <h5 class="mb-0">
-                        <i class="bi bi-person-circle text-primary"></i> {{ autrePersonne.email ?? 'Utilisateur' }}
+                    <h5 class="mb-0 d-flex align-items-center">
+                        {% if autrePersonne.profil and autrePersonne.profil.photoDeProfil %}
+                            <img
+                                src="{{ asset('uploads/profil/' ~ autrePersonne.profil.photoDeProfil) }}"
+                                alt="Photo de {{ autrePersonne.pseudo ?? autrePersonne.email ?? 'Utilisateur' }}"
+                                class="rounded-circle me-2"
+                                style="width: 45px; height: 45px; object-fit: cover;"
+                            >
+                        {% else %}
+                            <i class="bi bi-person-circle text-primary fs-2 me-2"></i>
+                        {% endif %}
+
+                        {{ autrePersonne.pseudo ?? autrePersonne.email ?? 'Utilisateur' }}
                     </h5>
                     <div class="d-flex gap-2">
                         <form method="post" action="{{ path('app_blocage_create', {'id': autrePersonne.id}) }}" class="d-inline">
@@ -32,7 +43,9 @@
                                 <i class="bi bi-slash-circle"></i> Bloquer
                             </button>
                         </form>
-                        <button class="btn btn-sm btn-outline-warning"><i class="bi bi-flag"></i> Signaler</button>
+                        <a href="{{ path('app_signalement_new', {'id': autrePersonne.id}) }}" class="btn btn-sm btn-outline-warning">
+                            <i class="bi bi-flag"></i> Signaler
+                        </a>
                     </div>
                 </div>
 

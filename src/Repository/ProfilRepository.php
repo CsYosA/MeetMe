@@ -19,13 +19,14 @@ class ProfilRepository extends ServiceEntityRepository
         $em = $this->getEntityManager();
         $rsm = new ResultSetMappingBuilder($em);
         $rsm->addRootEntityFromClassMetadata(Profil::class, 'p');
+        $centreIds = $this->extractCentreIds($filters['centresInteret'] ?? []);
 
         $formula = "(6371 * acos(cos(radians(:lat)) * cos(radians(p.latitude)) * cos(radians(p.longitude) - radians(:lon)) + sin(radians(:lat)) * sin(radians(p.latitude))))";
 
         $sql = "SELECT DISTINCT p.* FROM profil p 
                 INNER JOIN utilisateur u ON p.id_utilisateur_id = u.id ";
 
-        if (!empty($filters['centresInteret'])) {
+        if ($centreIds !== []) {
            
         $sql .= " INNER JOIN profil_centre_interet pci ON pci.profil_id = p.id_profil";        }
 
@@ -41,7 +42,7 @@ class ProfilRepository extends ServiceEntityRepository
             $sql .= " AND p.genre IN (:genres)";
         }
 
-        if (!empty($filters['centresInteret'])) {
+        if ($centreIds !== []) {
             $sql .= " AND pci.centre_interet_id IN (:centres)";
         }
 
@@ -56,12 +57,8 @@ class ProfilRepository extends ServiceEntityRepository
         $query->setParameter('currentUserId', $currentUser->getId());
         $query->setParameter('distanceMax', $filters['distanceMax'] ?? 250);
 
-        if (!empty($filters['centresInteret'])) {
-            $ciIds = [];
-            foreach ($filters['centresInteret'] as $ci) {
-                $ciIds[] = is_object($ci) ? $ci->getId() : $ci;
-            }
-            $query->setParameter('centres', $ciIds);
+        if ($centreIds !== []) {
+            $query->setParameter('centres', $centreIds);
         }
 
         if (!empty($filters['ageMin'])) {
@@ -80,6 +77,7 @@ class ProfilRepository extends ServiceEntityRepository
     public function search(array $filters, $currentUser = null): array
     {
         $qb = $this->createQueryBuilder('p');
+        $centreIds = $this->extractCentreIds($filters['centresInteret'] ?? []);
 
         if ($currentUser) {
             $qb->andWhere('p.idUtilisateur != :user')
@@ -105,12 +103,28 @@ class ProfilRepository extends ServiceEntityRepository
                ->setParameter('genres', $filters['genres']);
         }
         
-        if (!empty($filters['centresInteret'])) {
+        if ($centreIds !== []) {
             $qb->join('p.centresInteret', 'c')
                ->andWhere('c.id IN (:centres)')
-               ->setParameter('centres', $filters['centresInteret']);
+               ->setParameter('centres', $centreIds);
         }
 
         return $qb->getQuery()->getResult();
+    }
+    // renvoi le tableau des id des centres d'interet 
+    private function extractCentreIds(iterable $centresInteret): array
+    {
+        $ids = [];
+
+        foreach ($centresInteret as $centreInteret) {
+
+            $id = $centreInteret->getId() ;
+
+            if ($id !== null && $id !== '') {
+                $ids[] = (int) $id;
+            }
+        }
+
+        return array_values(array_unique($ids));
     }
 }

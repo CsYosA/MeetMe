@@ -18,7 +18,7 @@ use App\Entity\AppNotification;
 use App\Entity\Utilisateur;
 use App\Service\NotificationService;
 
-#[Route('/chat')]
+#[Route('/messagerie')]
 #[IsGranted('IS_AUTHENTICATED_FULLY')]
 class ChatController extends AbstractController
 {
@@ -62,7 +62,7 @@ class ChatController extends AbstractController
 
     
     #[Route('/start/{id}', name: 'app_chat_start')]
-    public function startChat(int $id, EntityManagerInterface $em, BlocageRepository $blocageRepository): Response
+    public function startChat(int $id, MatchsRepository $matchRepo, EntityManagerInterface $em, BlocageRepository $blocageRepository): Response
     {
         $user = $this->getUser();
         if (!$user instanceof Utilisateur) {
@@ -144,7 +144,8 @@ class ChatController extends AbstractController
                 $em->persist($message);
                 $em->flush();
 
-                $lienTchat = '/chat/' . $conversation->getId();
+                //Notification "Cloche" interne pour le destinataire
+                $lienTchat = $this->generateUrl('app_chat_show', ['id' => $conversation->getId()]);
                 $this->creerNotification($autrePersonne, '💬 Nouveau message de ' . $user->getPseudo(), $lienTchat, $em);
 
                 if ($this->estHorsLigne($autrePersonne)) {
