@@ -127,3 +127,8 @@ php bin/console doctrine:schema:update --force
 php bin/console doctrine:fixtures:load
 symfony server:start
 ```
+## Lien du site en ligne 
+
+
+**https://meetme.byethost13.com/App_Rencontre/public/**
+
